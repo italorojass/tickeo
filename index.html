@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.png">
+<title>TICKEO · Demos</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Demos de TICKEO: app de tickets de cambio y garantía, panel de administración y landing de captación.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: el maletín de demos, ordenado y listo para abrir frente a un dueño de local.
+   IDEA: tres colillas de talonario sobre el mesón, cada una con su perforación.
+   PICTURE: las tres tarjetas, cada una con su número grande y su acceso directo.
+   COLOUR and TYPE: cobalto #2340d8 dominante, verde azulado #0E8F76 del ticket de cambio, rojo #F35853 en la acción; Archivo.
+   LAYOUT: cabecera cobalto a sangre, tres tarjetas en grilla, nota de uso al pie. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1122);--ink:light-dark(#16192b,#eceef7);--mute:light-dark(#555b74,#a6abc6);--line:light-dark(#dde1ee,#283057);--card:light-dark(#ffffff,#151a30);--soft:light-dark(#f3f5fb,#161c38);--co:#2340d8;--teal:light-dark(#0E8F76,#23C2A2);--red:#F35853}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1140px;margin:0 auto;padding:0 max(5vw,18px)}
+.top{background:var(--co);color:#fff;padding:clamp(32px,6vw,72px) 0 clamp(34px,6vw,76px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;margin-bottom:clamp(20px,4vw,38px)}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.top p{margin:0;max-width:58ch;color:#dfe4ff;font-size:clamp(17px,1.6vw,19px)}
+.tag{display:inline-block;background:rgba(255,255,255,.15);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;margin-bottom:16px}
+main{padding:clamp(34px,5vw,64px) 0 clamp(40px,6vw,80px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--co)}
+.card:nth-child(2)::before{background:var(--teal)}
+.card:nth-child(3)::before{background:var(--red)}
+.n{font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.04em}
+.card h2{font-size:23px;line-height:1.15;margin:0;font-weight:800;text-wrap:balance}
+.card p{margin:0;color:var(--mute);font-size:16px}
+.card ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:15px}
+.card li{padding-left:22px;position:relative}
+.card li::before{content:"";position:absolute;left:0;top:8px;width:11px;height:6px;border-left:2.5px solid var(--co);border-bottom:2.5px solid var(--co);transform:rotate(-45deg)}
+.card:nth-child(2) li::before{border-color:var(--teal)}
+.card:nth-child(3) li::before{border-color:var(--red)}
+.keys{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.5}
+.keys b{display:block;margin-bottom:3px}
+.keys code{font-family:Menlo,Consolas,monospace;font-size:13.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:12px;background:var(--co);color:#fff;text-decoration:none;font-weight:600;margin-top:auto;align-self:start}
+.btn:hover{background:#1b33ae}
+.card:nth-child(2) .btn{background:var(--teal)}.card:nth-child(2) .btn:hover{filter:brightness(.9)}
+.card:nth-child(3) .btn{background:var(--red)}.card:nth-child(3) .btn:hover{background:#D9443F}
+.btn:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+.note{margin-top:clamp(28px,4vw,44px);padding:20px 22px;border:1.5px dashed var(--line);border-radius:16px;color:var(--mute);font-size:15.5px;max-width:80ch}
+.note b{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:24px 0;font-size:14.5px;color:var(--mute)}
+.logomark{height:38px;width:auto;display:block}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="logo"><img src="logo.png" alt="TICKEO" class="logomark"></div>
+    <span class="tag">Demostración</span>
+    <h1>Cada boleta genera su ticket de cambio y su garantía</h1>
+    <p>Tres demos navegables con datos de ejemplo. Elige una y pruébala como si fuera tu negocio.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <article class="card">
+      <span class="n">Demo 1</span>
+      <h2>App de tickets</h2>
+      <p>El producto en uso, desde los dos lados del mesón.</p>
+      <ul>
+        <li>Modo comercio: emite el ticket de cambio y la garantía</li>
+        <li>Modo cliente: se registra y ve sus garantías de todas las tiendas</li>
+        <li>Integraciones: simula una venta que llega del sistema de boletas</li>
+      </ul>
+      <a class="btn" href="app.html">Abrir la app</a>
+    </article>
+
+    <article class="card">
+      <span class="n">Demo 2</span>
+      <h2>Panel de administración</h2>
+      <p>La plataforma por dentro: tu negocio y el del comercio.</p>
+      <ul>
+        <li>Tu lado: comercios, cobros, integraciones y modo soporte</li>
+        <li>Lado del comercio: caja rápida, tickets, productos y reglas</li>
+        <li>Roles: el vendedor no puede anular; el jefe sí</li>
+      </ul>
+      <div class="keys"><b>Cuentas de prueba</b>Se llenan con un clic en la pantalla de inicio. Contraseña: <code>demo1234</code></div>
+      <a class="btn" href="panel.html">Abrir el panel</a>
+    </article>
+
+    <article class="card">
+      <span class="n">Demo 3</span>
+      <h2>Landing de captación</h2>
+      <p>La página para conseguir correos de comercios interesados.</p>
+      <ul>
+        <li>Formulario de dos pasos: primero el email, luego el resto</li>
+        <li>Maqueta para pasar después a WordPress</li>
+        <li>Los envíos no salen a ningún lado: quedan en el navegador</li>
+      </ul>
+      <a class="btn" href="landing.html">Ver la landing</a>
+    </article>
+  </div>
+
+  <p class="note"><b>Cómo funcionan estas demos.</b> Todo lo que hagas se guarda solo en tu navegador, no en un servidor: cada persona que abra el enlace parte con los mismos datos de ejemplo. Dentro de cada demo hay un botón para reiniciarla y dejarla limpia antes de la próxima reunión.</p>
+</main>
+
+<footer class="wrap"><span>TICKEO · Demostración con datos de ejemplo · Santiago, Chile</span></footer>
+</body>
+</html>

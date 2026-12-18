@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.png">
+<title>Panel TICKEO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de trabajo clara y sobria, como un buen sistema de caja.
+   IDEA: el mesón administrativo: una barra lateral con el talonario del comercio y la mesa de trabajo al centro.
+   PICTURE: la tabla de tickets y los indicadores del día son la imagen; los candados muestran el efecto de cada rol.
+   COLOUR and TYPE: barra lateral azul profundo #16258F, cobalto #2340d8 para acciones, verde azulado #0E8F76 para el cambio, rojo #F35853 para anular; Archivo.
+   LAYOUT: barra lateral fija + barra superior con el usuario; en móvil la barra lateral pasa a menú desplegable. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5fa,#0d1020);--card:light-dark(#ffffff,#151a30);--ink:light-dark(#16192b,#e9ebf5);--mute:light-dark(#5c6178,#a3a8c3);--line:light-dark(#e1e4ef,#272d4d);--soft:light-dark(#f0f2f9,#1b2140);--side:#16258F;--co:#2340d8;--co2:light-dark(#2340d8,#7f93ff);--teal:light-dark(#0E8F76,#23C2A2);--red:#F35853;--ok:light-dark(#0E8F76,#23C2A2);--warn:light-dark(#A8750A,#FDC236)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+.mute{color:var(--mute)}.small{font-size:13px}
+[hidden]{display:none!important}
+/* login */
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.login .art{background:var(--side);color:#fff;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.login .art h1{font-size:clamp(30px,3.6vw,44px);font-weight:800}
+.login .art p{color:#c9d0ff;max-width:46ch}
+.login form{padding:clamp(28px,5vw,64px);display:grid;align-content:center;gap:14px;max-width:520px;width:100%;margin:0 auto}
+.accts{display:grid;gap:8px;margin-top:6px}
+.acct{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.acct:hover,.acct:focus-visible{border-color:var(--co)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+/* shell */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#dfe4ff;display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.side .logo{color:#fff;padding:4px 8px 16px}
+.ctx{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:13px}
+.ctx b{display:block;color:#fff;font-size:15px}
+.nav{display:grid;gap:2px}
+.nav .sec{font-size:12px;color:#8f9adf;margin:14px 10px 4px;font-weight:600}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;color:#dfe4ff;font-weight:500}
+.nav button:hover{background:rgba(255,255,255,.08)}
+.nav button[aria-current=page]{background:#fff;color:var(--side);font-weight:600}
+.nav button.locked{opacity:.5}
+.nav button:focus-visible{outline:2px solid #fff}
+.nav .count{font-size:12px;background:var(--red);color:#fff;border-radius:999px;padding:1px 7px}
+.side-foot{margin-top:auto;padding-top:16px;display:grid;gap:8px}
+.side-foot button{all:unset;cursor:pointer;font-size:13px;color:#aab3f0;padding:6px 12px}
+.top{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:14px clamp(16px,3vw,32px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.top h1{font-size:22px}
+.who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.who select{max-width:300px;min-height:38px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.btn.menuBtn{display:none}
+.banner{background:#fff3cd;color:#5c4200;padding:10px clamp(16px,3vw,32px);display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;font-weight:500}
+main{padding:clamp(16px,3vw,32px);display:grid;gap:20px;max-width:1320px}
+/* parts */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card h2{font-size:18px;margin-bottom:12px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.head p{margin:4px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.kpi b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:13px}
+.kpi small{display:block;margin-top:4px;font-size:12.5px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--co);border-color:var(--co);color:#fff}
+.btn.red{color:var(--red)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+.btn.locked{opacity:.55;border-style:dashed}
+.btn:focus-visible,.acct:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.lock{width:12px;height:12px;flex:none}
+input,select,textarea{min-height:40px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:15px;width:100%}
+textarea{min-height:80px}
+label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tools input,.tools select{width:auto;flex:1 1 200px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12.5px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.code{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.acts{display:flex;gap:6px;flex-wrap:nowrap}
+td.nw{white-space:nowrap}
+.b{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.b.ok{color:var(--ok)}.b.warn{color:var(--warn)}.b.no{color:var(--mute)}.b.red{color:var(--red)}.b.teal{color:var(--teal)}.b.co{color:var(--co2)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bars i{display:block;width:100%;max-width:34px;background:var(--co);border-radius:6px 6px 2px 2px;min-height:2px}
+.bars span{font-size:11px;color:var(--mute)}
+.bars em{font-style:normal;font-size:11px;font-weight:600}
+.feed{list-style:none;margin:0;padding:0;display:grid}
+.feed li{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;gap:10px}
+.feed li:last-child{border-bottom:0}
+.matrix td,.matrix th{text-align:center}.matrix td:first-child,.matrix th:first-child{text-align:left}
+.matrix .me{background:var(--soft)}
+.yes{color:var(--ok);font-weight:800}.nope{color:var(--mute)}
+.mail{border:1.5px dashed var(--co);border-radius:12px;padding:12px 14px;background:var(--soft);font-size:14px}
+.denied td{color:var(--red)}
+.qr{width:120px;height:120px;background:conic-gradient(from 90deg at 30% 30%,#16192b 25%,transparent 0) 0 0/20px 20px,#fff;border:8px solid #fff;outline:1px solid var(--line);border-radius:6px}
+.modal{position:fixed;inset:0;background:rgba(8,12,40,.6);display:grid;place-items:center;padding:16px;z-index:30}
+.mbox{background:var(--card);border-radius:18px;padding:22px;max-width:560px;width:100%;max-height:92vh;overflow:auto;display:grid;gap:14px}
+.mbox h2{font-size:20px}
+.mact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#16192b;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;z-index:40}
+.toast.on{opacity:1}.toast.err{background:var(--red)}
+.empty{color:var(--mute);padding:18px 0;text-align:center}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:980px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;inset:0 auto 0 0;width:270px;z-index:20;transform:translateX(-100%);transition:transform .2s}.side.open{transform:none}.btn.menuBtn{display:inline-flex}.login{grid-template-columns:minmax(0,1fr)}.login .art{padding:24px}}
+@media(prefers-reduced-motion:reduce){.side,.toast{transition:none}}
+.logomark{height:24px;width:auto;display:block}
+</style>
+</head>
+<body>
+<div id="login" class="login"></div>
+<div id="app" class="app" hidden>
+  <aside class="side" id="side">
+    <div class="logo"><img src="logo.png" alt="TICKEO" class="logomark"></div>
+    <div class="ctx" id="ctx"></div>
+    <nav class="nav" id="nav" aria-label="Secciones"></nav>
+    <div class="side-foot"><button id="reset">Reiniciar demo</button></div>
+  </aside>
+  <div>
+    <header class="top">
+      <div style="display:flex;gap:10px;align-items:center"><button class="btn menuBtn" id="menuBtn" aria-label="Abrir menú">Menú</button><h1 id="title"></h1></div>
+      <div class="who" id="who"></div>
+    </header>
+    <div id="banner"></div>
+    <main id="main"></main>
+  </div>
+</div>
+<div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" id="mbox"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const KEY='gd_panel_demo_v1';
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
+const addMonths=(s,n)=>{const[y,m,d]=s.split('-').map(Number);let t=new Date(y,m-1+n,d);if(t.getDate()!==d)t=new Date(y,m+n,0);return iso(t)};
+const left=e=>Math.round((new Date(e+'T12:00')-new Date(today()+'T12:00'))/864e5);
+const fmt=s=>{if(!s)return '—';const[y,m,d]=s.split('-');return d+'-'+m+'-'+y};
+const clp=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const now=()=>{const d=new Date();return iso(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const LOCK='<svg class="lock" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5" width="8" height="6" rx="1.5" fill="currentColor"/><path d="M4 5V3.5a2 2 0 014 0V5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>';
+
+/* ---------- roles y permisos ---------- */
+const PERM={emit:'Emitir tickets (caja rápida)',view:'Ver y buscar tickets',exchange:'Registrar un cambio',claims:'Gestionar solicitudes de garantía',edit:'Modificar un ticket',void:'Anular un ticket',catalog:'Productos, categorías y reglas',audit:'Ver auditoría',users:'Usuarios y roles',integrations:'Integraciones',billing:'Plan y facturación',settings:'Datos del comercio'};
+const ROLES={owner:{label:'Dueño',perms:Object.keys(PERM)},manager:{label:'Jefe de local',perms:['emit','view','exchange','claims','edit','void','catalog','audit']},seller:{label:'Vendedor',perms:['emit','view','exchange']},viewer:{label:'Solo lectura',perms:['view','audit']}};
+const rolesWith=p=>Object.values(ROLES).filter(r=>r.perms.includes(p)).map(r=>r.label).join(' o ');
+const PLANS={Esencial:14990,Integrado:29990};
+
+/* ---------- datos de ejemplo ---------- */
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};const pick=a=>a[Math.floor(rnd()*a.length)];
+const PEOPLE=[['Camila Rojas','camila.rojas@gmail.com'],['Pedro Soto','psoto@correo.cl'],['Valentina Muñoz','vale.munoz@gmail.com'],['Jorge Fuentes','jfuentes@outlook.com'],['Daniela Pérez','dani.perez@gmail.com'],['Tomás Herrera','tomas.h@gmail.com'],['Francisca Lagos','flagos@gmail.com'],['Matías Vera','mvera@correo.cl'],['Constanza Reyes','coni.reyes@gmail.com'],['Felipe Castro','fcastro@gmail.com']];
+const MERCH=[
+ {id:'m1',name:'Electro Taller Providencia',rut:'76.123.456-0',rubro:'Electrodomésticos',prefix:'GAR',plan:'Integrado',status:'Activo',since:-210,integ:['Bsale','OK'],n:64,
+  cats:[['Línea blanca',1,30,12],['Televisores',1,30,12],['Pequeños electrodomésticos',1,15,6],['Reparaciones',0,0,3]],
+  prods:[['LB-001','Lavadora carga frontal 9 kg',0,389990],['LB-002','Refrigerador No Frost 320 L',0,429990],['TV-055','Televisor LED 55 pulgadas',1,329990],['TV-043','Televisor LED 43 pulgadas',1,229990],['PE-010','Microondas 25 L',2,89990],['PE-020','Hervidor eléctrico',2,24990],['RP-001','Reparación de lavadora',3,65000],['RP-002','Reparación de microondas',3,35000]],
+  users:[['Ana Rojas','ana@electrotaller.cl','owner'],['Pedro Díaz','pedro@electrotaller.cl','manager'],['Luis Soto','luis@electrotaller.cl','seller'],['Contador Externo','contador@electrotaller.cl','viewer'],['Carla Méndez','carla@electrotaller.cl','seller','Invitado']]},
+ {id:'m2',name:'Bici Sur Ñuñoa',rut:'77.456.789-5',rubro:'Bicicletas',prefix:'BIC',plan:'Esencial',status:'Activo',since:-150,integ:['Caja rápida','OK'],n:28,
+  cats:[['Bicicletas',1,30,12],['Accesorios',1,15,6],['Mantenciones',0,0,3]],
+  prods:[['BI-028','Bicicleta urbana aro 28',0,299990],['BI-029','Bicicleta MTB aro 29',0,459990],['AC-010','Casco de ciclismo',1,39990],['AC-020','Luces LED delantera y trasera',1,19990],['MT-001','Mantención completa',2,45000]],
+  users:[['Mauricio Lagos','mauricio@bicisur.cl','owner'],['Sofía Arancibia','sofia@bicisur.cl','seller']]},
+ {id:'m3',name:'Óptica Visión Clara',rut:'78.987.654-1',rubro:'Óptica',prefix:'OPT',plan:'Integrado',status:'Piloto',since:-40,integ:['Odoo','Error'],n:18,
+  cats:[['Lentes ópticos',0,0,6],['Lentes de sol',1,30,6],['Marcos',1,30,12]],
+  prods:[['LO-001','Lentes monofocales',0,129900],['LO-002','Lentes multifocales',0,249900],['LS-010','Lentes de sol polarizados',1,149900],['MA-001','Marco acetato',2,89900]],
+  users:[['Rosa Valdés','rosa@visionclara.cl','owner']]},
+ {id:'m4',name:'Mueblería Roble Nativo',rut:'76.555.444-6',rubro:'Muebles',prefix:'MUE',plan:'Esencial',status:'Piloto',since:-20,integ:['Caja rápida','OK'],n:9,
+  cats:[['Sofás',1,45,24],['Mesas',1,45,24],['Colchones',0,0,36]],
+  prods:[['SO-003','Sofá 3 cuerpos',0,899000],['ME-006','Mesa de comedor 6 personas',1,649000],['CO-002','Colchón 2 plazas',2,459990]],
+  users:[['Hernán Bravo','hernan@roblenativo.cl','owner']]},
+ {id:'m5',name:'TecnoFix Maipú',rut:'77.222.333-4',rubro:'Celulares',prefix:'TFX',plan:'Integrado',status:'Suspendido',since:-260,integ:['WooCommerce','Error'],n:22,
+  cats:[['Celulares',1,15,6],['Reparación de celulares',0,0,3]],
+  prods:[['CE-001','Smartphone gama media',0,229990],['CE-002','Audífonos inalámbricos',0,39990],['RC-001','Cambio de pantalla',1,59990]],
+  users:[['Camilo Ortiz','camilo@tecnofix.cl','owner']]}];
+const PLATFORM_USER={name:'Italo',email:'italo@garantiadigital.cl',role:'platform',status:'Activo',pass:'demo1234'};
+
+function mkTicket(m,p,cat,date,seq,person,seller){const exOn=p.exOn??cat.exOn,exDays=p.exDays??cat.exDays,months=p.months??cat.months;
+  return{id:uid()+seq,code:`${m.prefix}-${date.slice(0,4)}-${String(seq).padStart(4,'0')}`,date,cName:person[0],email:person[1],pid:p.id,pname:p.name,cat:cat.name,amount:p.price,doc:'Boleta '+String(4400+seq).padStart(6,'0'),
+   exOn,exDays:exOn?exDays:0,exEnd:exOn?addDays(date,exDays):null,exCode:exOn?`${m.prefix}-${date.slice(0,4)}-${String(seq).padStart(4,'0')}-C`:null,months,end:addMonths(date,months),status:'Vigente',exUsed:null,seller,versions:[{at:date+' 10:00',by:seller,change:'Emitido'}]}}
+function seedAll(){seed=11;const t=today();
+  const S={merchants:[],paudit:[],session:null,view:null};
+  for(const d of MERCH){
+    const m={id:d.id,name:d.name,rut:d.rut,rubro:d.rubro,prefix:d.prefix,plan:d.plan,status:d.status,since:addDays(t,d.since),integration:{type:d.integ[0],status:d.integ[1],last:d.integ[1]==='OK'?now():addDays(t,-2)+' 09:14',error:d.integ[1]==='Error'?(d.integ[0]==='Odoo'?'Token expirado: el comercio cambió su clave de API':'Webhook sin respuesta desde la tienda'):''},
+      contact:d.users[0][1],cats:d.cats.map(([name,exOn,exDays,months])=>({id:uid()+name.length,name,exOn:!!exOn,exDays:exDays||30,months})),products:[],tickets:[],claims:[],audit:[],
+      users:d.users.map(([name,email,role,st])=>({id:uid()+email.length,name,email,role,status:st||'Activo',pass:st?null:'demo1234',last:st?null:addDays(t,-Math.floor(rnd()*5))})),apiKey:'gd_live_'+Math.random().toString(36).slice(2,10)+'••••'};
+    m.products=d.prods.map(([sku,name,ci,price])=>({id:uid()+sku,sku,name,catId:m.cats[ci].id,price,exOn:null,exDays:null,months:null}));
+    if(d.id==='m1'){m.products[3].exDays=15;m.products[1].months=24}
+    const period=d.status==='Piloto'?{start:m.since,end:addDays(m.since,60),paid:null}:{start:addMonths(m.since,Math.floor(-d.since/182)*6),paid:d.status!=='Suspendido'};
+    if(!period.end)period.end=addMonths(period.start,6);m.period=period;
+    const sellers=m.users.filter(u=>u.status==='Activo'&&ROLES[u.role].perms.includes('emit'));
+    for(let i=1;i<=d.n;i++){const date=addDays(t,-Math.floor(rnd()*Math.min(120,-d.since)));const p=pick(m.products),cat=m.cats.find(c=>c.id===p.catId);m.tickets.push(mkTicket(m,p,cat,date,i,pick(PEOPLE),pick(sellers).name))}
+    m.tickets.sort((a,b)=>b.date.localeCompare(a.date));m.tickets.forEach((x,i)=>{x.code=`${m.prefix}-${x.date.slice(0,4)}-${String(m.tickets.length-i).padStart(4,'0')}`;x.exCode=x.exOn?x.code+'-C':null});
+    m.tickets.filter(x=>x.exOn&&left(x.exEnd)<0).forEach((x,i)=>{if(i%3===0)x.exUsed=addDays(x.date,5)});
+    const tv=m.tickets.find(x=>left(x.end)>0&&x.date<addDays(t,-20));if(tv)m.claims.push({id:uid(),tid:tv.id,date:addDays(t,-1),text:'Dejó de funcionar al tercer uso, no enciende.',status:'Recibida'});
+    const tv2=m.tickets.find(x=>left(x.end)>0&&x!==tv&&x.date<addDays(t,-30));if(tv2)m.claims.push({id:uid(),tid:tv2.id,date:addDays(t,-6),text:'Hace un ruido fuerte al centrifugar.',status:'En revisión'});
+    if(d.id==='m1'){m.audit.push({at:addDays(t,-1)+' 18:42',user:'Pedro Díaz',action:'Anuló ticket',detail:'Venta duplicada por error de caja',ok:true},{at:addDays(t,-1)+' 12:10',user:'Luis Soto',action:'Intento denegado',detail:'Anular ticket: requiere Dueño o Jefe de local',ok:false},{at:addDays(t,-2)+' 16:05',user:'Ana Rojas',action:'Cambió regla',detail:'Pequeños electrodomésticos: cambio de 30 a 15 días',ok:true});const v=m.tickets[4];v.status='Anulado';v.voidReason='Venta duplicada por error de caja';v.versions.push({at:addDays(t,-1)+' 18:42',by:'Pedro Díaz',change:'Anulado: Venta duplicada por error de caja'})}
+    S.merchants.push(m)}
+  S.paudit=[{at:addDays(t,-1)+' 11:20',user:'Italo',action:'Alta de comercio',detail:'Mueblería Roble Nativo, plan Esencial (piloto)'},{at:addDays(t,-3)+' 15:02',user:'Italo',action:'Soporte',detail:'Entró a Óptica Visión Clara para revisar la integración con Odoo'}];
+  S.mrr=[5,4,3,2,1,0].map(k=>({label:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'].at((new Date().getMonth()-k+12)%12),v:[14990,29990,44980,74970,74970,0][5-k]}));
+  return S}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.merchants)S=seedAll();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const mrrNow=()=>S.merchants.filter(m=>m.status==='Activo').reduce((a,m)=>a+PLANS[m.plan],0);
+S.mrr[S.mrr.length-1].v=mrrNow();
+
+/* ---------- sesión ---------- */
+const M=()=>S.merchants.find(m=>m.id===(S.session&&(S.session.support||S.session.mid)));
+const me=()=>{const s=S.session;if(!s)return null;if(s.platform)return PLATFORM_USER;return M()?.users.find(u=>u.email===s.email)};
+const isPlatform=()=>S.session?.platform&&!S.session.support;
+const support=()=>!!S.session?.support;
+const can=p=>support()||(!!me()&&me().role!=='platform'&&ROLES[me().role].perms.includes(p));
+const actor=()=>support()?'Soporte · Italo':me().name;
+const log=(action,detail,ok=true)=>{const m=M();if(m){m.audit.unshift({at:now(),user:actor(),action,detail,ok});m.audit=m.audit.slice(0,200)}};
+const plog=(action,detail)=>{S.paudit.unshift({at:now(),user:'Italo',action,detail})};
+function guard(p,label){if(can(p))return true;log('Intento denegado',`${label}: requiere ${rolesWith(p)}`,false);save();toast(`El servidor rechazó la acción. "${label}" requiere el rol ${rolesWith(p)}.`,true);return false}
+const btn=(p,act,label,cls='',extra='')=>`<button class="btn sm ${cls} ${can(p)?'':'locked'}" data-act="${act}" ${extra} title="${can(p)?'':'Requiere '+esc(rolesWith(p))}">${can(p)?'':LOCK}${label}</button>`;
+
+/* ---------- utilidades UI ---------- */
+const toast=(t,err)=>{const e=$('#toast');e.textContent=t;e.classList.toggle('err',!!err);e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3600)};
+const modal=html=>{$('#mbox').innerHTML=html;$('#modal').hidden=false;const f=$('#mbox').querySelector('input,select,textarea,button');f&&f.focus()};
+const close=()=>{$('#modal').hidden=true};
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const exState=t=>!t.exOn?null:t.status==='Anulado'?['no','Anulado']:t.exUsed?['no','Cambio usado']:left(t.exEnd)<0?['no','Venció']:['teal','Hasta '+fmt(t.exEnd)];
+const garState=t=>t.status==='Anulado'?['red','Anulado']:left(t.end)<0?['no','Vencida']:left(t.end)<=30?['warn','Vence '+fmt(t.end)]:['ok','Hasta '+fmt(t.end)];
+const badge=s=>s?`<span class="b ${s[0]}">${esc(s[1])}</span>`:'<span class="mute small">Sin cambio</span>';
+const effRule=(m,p)=>{const c=m.cats.find(x=>x.id===p.catId)||{};const exOn=p.exOn??c.exOn,exDays=p.exDays??c.exDays,months=p.months??c.months;return{exOn,exDays,months,cat:c,exc:p.exOn!=null||p.exDays!=null||p.months!=null}};
+const ruleText=r=>(r.exOn?`Cambio ${r.exDays} días`:'Sin cambio')+` · Garantía ${r.months} ${r.months===1?'mes':'meses'}`;
+
+/* ---------- login ---------- */
+function accounts(){const a=[{...PLATFORM_USER,where:'Plataforma (tú)'}];for(const m of S.merchants)for(const u of m.users)if(u.status==='Activo'&&(m.id==='m1'||u.role==='owner'))a.push({...u,where:m.name});return a}
+function renderLogin(){$('#app').hidden=true;$('#login').hidden=false;
+  $('#login').innerHTML=`<div class="art"><div class="logo" style="color:#fff"><img src="logo.png" alt="TICKEO" class="logomark"></div><div><h1>Panel de administración</h1><p style="margin-top:12px">Demo navegable: entra como tú, para administrar la plataforma y los comercios, o como un usuario de un comercio, para ver qué puede hacer cada rol.</p></div><p class="small">Todos los datos son de ejemplo y se guardan solo en este navegador.</p></div>
+  <form id="lf" novalidate><h2 style="font-size:26px">Iniciar sesión</h2>
+   <label>Email<input id="le" type="email" autocomplete="username" required></label>
+   <label>Contraseña<input id="lp" type="password" autocomplete="current-password" required></label>
+   <p class="mute small" id="lerr" style="color:var(--red);min-height:1.4em;margin:0" aria-live="polite"></p>
+   <button class="btn pri" style="min-height:46px;justify-content:center">Entrar</button>
+   <div><p class="small mute" style="margin:8px 0 0">Cuentas de prueba (contraseña <b>demo1234</b>):</p><div class="accts">${accounts().map(a=>`<button type="button" class="acct" data-mail="${esc(a.email)}"><span><b>${esc(a.name)}</b><br><span class="small mute">${esc(a.where)}</span></span><span class="b ${a.role==='platform'?'red':'co'}">${a.role==='platform'?'Administrador':ROLES[a.role].label}</span></button>`).join('')}</div></div>
+  </form>`;
+  $('#lf').addEventListener('click',e=>{const b=e.target.closest('[data-mail]');if(b){$('#le').value=b.dataset.mail;$('#lp').value='demo1234';$('#lp').focus()}});
+  $('#lf').addEventListener('submit',e=>{e.preventDefault();login($('#le').value.trim().toLowerCase(),$('#lp').value)})}
+function login(email,pass){const err=$('#lerr');
+  if(email===PLATFORM_USER.email){if(pass!==PLATFORM_USER.pass){err.textContent='Contraseña incorrecta.';return}S.session={platform:true};S.view='p-home';save();boot();return}
+  for(const m of S.merchants){const u=m.users.find(x=>x.email===email);if(!u)continue;
+    if(u.status==='Invitado'){err.textContent='Esta cuenta aún no se activa. Revisa el email de invitación.';return}
+    if(u.status==='Desactivado'){err.textContent='Tu usuario fue desactivado. Habla con el dueño del comercio.';return}
+    if(m.status==='Suspendido'){err.textContent='El comercio está suspendido por pago pendiente. Contacta a TICKEO.';return}
+    if(u.pass!==pass){err.textContent='Contraseña incorrecta.';return}
+    u.last=today();S.session={email,mid:m.id};S.view='home';log('Inició sesión','');save();boot();return}
+  err.textContent='No encontramos una cuenta con ese email.'}
+
+/* ---------- shell ---------- */
+const MNAV=[['sec','Operación'],['home','Inicio','view'],['pos','Caja rápida','emit'],['tickets','Ventas y tickets','view'],['claims','Solicitudes','view'],['sec','Configuración'],['catalog','Productos y reglas','view'],['users','Usuarios y roles','users'],['integ','Integraciones','integrations'],['audit','Auditoría','audit'],['settings','Datos y plan','settings']];
+const PNAV=[['sec','Negocio'],['p-home','Resumen'],['p-merch','Comercios'],['p-integ','Integraciones'],['p-billing','Cobros y renovaciones'],['p-audit','Auditoría']];
+const TITLES={home:'Inicio',pos:'Caja rápida',tickets:'Ventas y tickets',claims:'Solicitudes de garantía',catalog:'Productos y reglas',users:'Usuarios y roles',integ:'Integraciones',audit:'Auditoría',settings:'Datos y plan','p-home':'Resumen del negocio','p-merch':'Comercios','p-integ':'Integraciones de todos los comercios','p-billing':'Cobros y renovaciones','p-audit':'Auditoría de la plataforma'};
+function boot(){if(!S.session){renderLogin();return}$('#login').hidden=true;$('#app').hidden=false;render()}
+function render(){const u=me();if(!u){S.session=null;save();renderLogin();return}
+  const plat=isPlatform(),m=M();
+  if(!plat&&!m){S.session=null;renderLogin();return}
+  if(plat&&!S.view.startsWith('p-'))S.view='p-home';if(!plat&&S.view.startsWith('p-'))S.view='home';
+  $('#ctx').innerHTML=plat?`<span>Administración</span><b>Plataforma</b><span>${S.merchants.length} comercios</span>`:`<span>Comercio</span><b>${esc(m.name)}</b><span>Plan ${m.plan} · ${m.status}</span>`;
+  const open=m?m.claims.filter(c=>c.status!=='Resuelta').length:0;
+  $('#nav').innerHTML=(plat?PNAV:MNAV).map(([k,l,p])=>k==='sec'?`<div class="sec">${l}</div>`:`<button data-nav="${k}" ${S.view===k?'aria-current="page"':''} class="${p&&!can(p)?'locked':''}"><span>${l}</span>${p&&!can(p)?LOCK:k==='claims'&&open?`<span class="count">${open}</span>`:''}</button>`).join('');
+  $('#title').textContent=TITLES[S.view];
+  const opts=accounts().map(a=>`<option value="${esc(a.email)}" ${a.email===u.email&&!support()?'selected':''}>${esc(a.name)} · ${a.role==='platform'?'Plataforma':ROLES[a.role].label+' · '+esc(a.where)}</option>`).join('');
+  $('#who').innerHTML=`<span><b>${esc(support()?'Italo':u.name)}</b> <span class="b ${plat||support()?'red':'co'}">${plat?'Administrador':support()?'Soporte':ROLES[u.role].label}</span></span><label class="small" style="display:flex;gap:6px;align-items:center;font-weight:500">Ver como<select id="switch" aria-label="Cambiar de usuario de prueba">${support()?'<option selected>Soporte · Italo</option>':''}${opts}</select></label><button class="btn sm" id="logout">Cerrar sesión</button>`;
+  $('#banner').innerHTML=support()?`<div class="banner"><span>Modo soporte en <b>${esc(m.name)}</b>. Cada acción queda registrada en su auditoría como "Soporte · Italo".</span><button class="btn sm" data-act="exitSupport">Volver a la plataforma</button></div>`:'';
+  $('#main').innerHTML=(VIEWS[S.view]||(()=>''))(m);
+  $('#side').classList.remove('open');
+  const pnav=(plat?PNAV:MNAV).find(x=>x[0]===S.view);if(pnav&&pnav[2]&&!can(pnav[2]))$('#main').innerHTML=`<div class="card"><h2>${LOCK} Tu rol no tiene acceso a esta sección</h2><p class="mute">"${TITLES[S.view]}" requiere el rol ${rolesWith(pnav[2])}. Pídele acceso al dueño del comercio.</p></div>`}
+
+/* ---------- vistas del comercio ---------- */
+const VIEWS={};
+VIEWS.home=m=>{const t=today(),mo=t.slice(0,7),tk=m.tickets.filter(x=>x.status==='Vigente');
+  const month=m.tickets.filter(x=>x.date.startsWith(mo)).length,exAct=tk.filter(x=>x.exOn&&!x.exUsed&&left(x.exEnd)>=0),soon=tk.filter(x=>left(x.end)>=0&&left(x.end)<=30),open=m.claims.filter(c=>c.status!=='Resuelta');
+  const days=[...Array(14)].map((_,i)=>addDays(t,i-13)),cnt=days.map(d=>m.tickets.filter(x=>x.date===d).length),max=Math.max(1,...cnt);
+  const exSoon=exAct.filter(x=>left(x.exEnd)<=5).slice(0,6);
+  return `<div class="kpis"><div class="kpi"><span>Tickets emitidos este mes</span><b>${month}</b></div><div class="kpi"><span>Cambios vigentes</span><b>${exAct.length}</b><small class="mute">${exSoon.length} vencen en 5 días</small></div><div class="kpi"><span>Garantías por vencer (30 días)</span><b>${soon.length}</b></div><div class="kpi"><span>Solicitudes abiertas</span><b style="color:${open.length?'var(--red)':'inherit'}">${open.length}</b></div></div>
+  <div class="grid2"><div class="card"><h2>Tickets emitidos, últimos 14 días</h2><div class="bars">${days.map((d,i)=>`<div><em>${cnt[i]||''}</em><i style="height:${cnt[i]/max*100}%"></i><span>${d.slice(8)}</span></div>`).join('')}</div></div>
+  <div class="card"><h2>Actividad reciente</h2><ul class="feed">${m.audit.slice(0,7).map(a=>`<li><span>${a.ok?'':'<span class="b red">Denegado</span> '}<b>${esc(a.user)}</b> · ${esc(a.action)}${a.detail?`<br><span class="small mute">${esc(a.detail)}</span>`:''}</span><span class="small mute" style="white-space:nowrap">${esc(a.at.slice(5))}</span></li>`).join('')||'<li class="mute">Sin actividad todavía.</li>'}</ul></div></div>
+  <div class="card"><h2>Cambios que vencen en los próximos 5 días</h2>${exSoon.length?`<div class="scroll"><table><thead><tr><th>Ticket</th><th>Cliente</th><th>Producto</th><th>Plazo de cambio</th></tr></thead><tbody>${exSoon.map(x=>`<tr><td class="code">${esc(x.exCode)}</td><td>${esc(x.cName)}</td><td>${esc(x.pname)}</td><td>${badge(exState(x))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Ninguno vence en los próximos días.</p>'}</div>`};
+VIEWS.pos=m=>{const opts=m.cats.map(c=>`<optgroup label="${esc(c.name)}">${m.products.filter(p=>p.catId===c.id).map(p=>`<option value="${p.id}">${esc(p.sku)} · ${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
+  return `<div class="grid2"><form class="card" id="posf" novalidate><h2>Nueva venta con garantía</h2><p class="note" style="margin:-6px 0 14px">El vendedor elige el producto y escribe el email. El cliente recibe un solo email con sus tickets.</p>
+  <div style="display:grid;gap:12px"><label>Producto<select id="pp">${opts}</select></label><div class="row"><label>Email del cliente<input id="pe" type="email" placeholder="cliente@correo.cl"></label><label>Nombre (opcional)<input id="pn"></label></div><label>N° de boleta (opcional)<input id="pb" placeholder="Boleta 004530"></label>
+  <div class="mail" id="ppv"></div><p id="perr" style="color:var(--red);margin:0;min-height:1.4em;font-weight:600" aria-live="polite"></p>${btn('emit','emit','Emitir y enviar tickets','pri')}</div></form>
+  <div class="card"><h2>Cómo lo ve el cliente</h2><p class="note">Recibe un email con dos tickets, cada uno con su QR: primero el de cambio, si el producto lo tiene, y luego la garantía. Si tiene cuenta, también aparecen en su billetera.</p><div id="plast" style="margin-top:12px"></div></div></div>`};
+function posPreview(){const m=M(),p=m.products.find(x=>x.id===$('#pp').value);if(!p)return;const r=effRule(m,p),t=today();
+  $('#ppv').innerHTML=`<b>Se generarán:</b><br>${r.exOn?`1. Ticket de cambio: ${r.exDays} días, hasta el ${fmt(addDays(t,r.exDays))}<br>2. `:'1. '}Garantía: ${r.months} ${r.months===1?'mes':'meses'}, hasta el ${fmt(addMonths(t,r.months))}<br><span class="small mute">Regla ${r.exc?'de excepción del producto':'de la categoría '+esc(r.cat.name)}</span>`}
+VIEWS.tickets=m=>`<div class="card"><div class="tools" style="margin-bottom:12px"><input type="search" id="tq" placeholder="Buscar por código, cliente, email, producto o boleta" aria-label="Buscar tickets" value="${esc(S.tq||'')}"><select id="tf" aria-label="Filtrar">${[['all','Todos'],['ex','Con cambio vigente'],['void','Anulados']].map(([k,l])=>`<option value="${k}" ${S.tf===k?'selected':''}>${l}</option>`).join('')}</select></div><div class="scroll"><table><thead><tr><th>Código</th><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cambio</th><th>Garantía</th><th>Vendedor</th><th>Acciones</th></tr></thead><tbody id="tbody">${ticketRows(m)}</tbody></table></div><p class="note">Las acciones con candado muestran lo que tu rol no puede hacer. Si lo intentas, el servidor la rechaza y queda registrada en la auditoría.</p></div>`;
+function ticketRows(m){const q=(S.tq||'').toLowerCase(),f=S.tf||'all';
+  const rows=m.tickets.filter(x=>(f==='all'||(f==='ex'&&x.exOn&&!x.exUsed&&x.status==='Vigente'&&left(x.exEnd)>=0)||(f==='void'&&x.status==='Anulado'))&&(!q||[x.code,x.cName,x.email,x.pname,x.doc].join(' ').toLowerCase().includes(q))).slice(0,60);
+  if(!rows.length)return '<tr><td colspan="8" class="empty">Ningún ticket coincide.</td></tr>';
+  return rows.map(x=>{const exOk=x.exOn&&!x.exUsed&&x.status==='Vigente'&&left(x.exEnd)>=0,act=x.status==='Vigente';
+    return `<tr><td class="code">${esc(x.code)}</td><td class="nw">${fmt(x.date)}</td><td>${esc(x.cName)}<br><span class="small mute">${esc(x.email)}</span></td><td>${esc(x.pname)}</td><td>${badge(exState(x))}</td><td>${badge(garState(x))}</td><td class="small">${esc(x.seller)}</td><td><div class="acts"><button class="btn sm" data-act="view" data-id="${x.id}">Ver</button>${exOk?btn('exchange','exuse','Registrar cambio','',`data-id="${x.id}"`):''}${act?btn('edit','edit','Modificar','',`data-id="${x.id}"`)+btn('void','void','Anular','red',`data-id="${x.id}"`):''}</div></td></tr>`}).join('')}
+VIEWS.claims=m=>{const rows=m.claims.map(c=>({c,t:m.tickets.find(x=>x.id===c.tid)})).filter(r=>r.t);
+  return `<div class="card"><h2>Fallas reportadas por los clientes</h2>${rows.length?`<div class="scroll"><table><thead><tr><th>Fecha</th><th>Ticket</th><th>Cliente</th><th>Producto</th><th>Descripción</th><th>Estado</th></tr></thead><tbody>${rows.map(({c,t})=>`<tr><td>${fmt(c.date)}</td><td class="code">${esc(t.code)}</td><td>${esc(t.cName)}</td><td>${esc(t.pname)}</td><td>${esc(c.text)}</td><td>${can('claims')?`<select data-claim="${c.id}" aria-label="Estado de la solicitud" style="min-width:140px">${['Recibida','En revisión','Resuelta'].map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join('')}</select>`:`<span class="b ${c.status==='Resuelta'?'ok':'warn'}">${c.status}</span> <span title="Requiere ${esc(rolesWith('claims'))}">${LOCK}</span>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No hay solicitudes.</p>'}</div>`};
+VIEWS.catalog=m=>`<div class="card"><div class="head" style="margin-bottom:12px"><div><h2 style="margin:0">Reglas por categoría</h2><p class="note">Cada producto usa la regla de su categoría, salvo que tenga una excepción. Los cambios aplican solo a ventas nuevas: los tickets ya emitidos conservan sus condiciones.</p></div>${btn('catalog','addCat','Agregar categoría')}</div>
+ <div class="scroll"><table><thead><tr><th>Categoría</th><th>Ticket de cambio</th><th>Días para cambio (15 a 45)</th><th>Garantía (meses)</th><th class="num">Productos</th></tr></thead><tbody>${m.cats.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" data-cat="${c.id}" data-f="exOn" ${c.exOn?'checked':''} ${can('catalog')?'':'disabled'} style="width:20px;min-height:20px"> ${c.exOn?'Sí':'No'}</label></td><td><input type="number" min="15" max="45" data-cat="${c.id}" data-f="exDays" value="${c.exDays}" ${can('catalog')&&c.exOn?'':'disabled'} style="max-width:110px"></td><td><select data-cat="${c.id}" data-f="months" ${can('catalog')?'':'disabled'} style="max-width:130px">${[1,3,6,12,18,24,36].map(n=>`<option value="${n}" ${n===c.months?'selected':''}>${n}</option>`).join('')}</select></td><td class="num">${m.products.filter(p=>p.catId===c.id).length}</td></tr>`).join('')}</tbody></table></div>${can('catalog')?'':`<p class="note">${LOCK} Solo ${rolesWith('catalog')} pueden cambiar las reglas.</p>`}</div>
+ <div class="card"><div class="head" style="margin-bottom:12px"><h2 style="margin:0">Productos</h2><div class="acts">${btn('catalog','import','Importar planilla')}${btn('catalog','addProd','Agregar producto','pri')}</div></div>
+ <div class="scroll"><table><thead><tr><th>SKU</th><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th>Regla que se aplica</th><th></th></tr></thead><tbody>${m.products.map(p=>{const r=effRule(m,p);return `<tr><td class="code">${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${esc(r.cat.name||'')}</td><td class="num">${clp(p.price)}</td><td>${ruleText(r)} ${r.exc?'<span class="b warn">Excepción</span>':'<span class="small mute">de la categoría</span>'}</td><td>${btn('catalog','exc','Excepción','',`data-id="${p.id}"`)}</td></tr>`}).join('')}</tbody></table></div></div>`;
+VIEWS.users=m=>{const r=me().role;return `<div class="card"><div class="head" style="margin-bottom:12px"><div><h2 style="margin:0">Usuarios del comercio</h2><p class="note">Cada usuario entra con su email y su propia contraseña. Al invitarlo, recibe un enlace para crearla.</p></div>${btn('users','invite','Invitar usuario','pri')}</div>
+ <div class="scroll"><table><thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody>${m.users.map(u=>{const self=!support()&&u.email===me().email;return `<tr><td><b>${esc(u.name)}</b>${self?' <span class="small mute">(tú)</span>':''}</td><td>${esc(u.email)}</td><td>${self||u.role==='owner'?ROLES[u.role].label:`<select data-role="${u.id}" aria-label="Rol de ${esc(u.name)}" style="min-width:150px">${Object.entries(ROLES).filter(([k])=>k!=='owner').map(([k,v])=>`<option value="${k}" ${k===u.role?'selected':''}>${v.label}</option>`).join('')}</select>`}</td><td><span class="b ${u.status==='Activo'?'ok':u.status==='Invitado'?'warn':'no'}">${u.status}</span></td><td>${fmt(u.last)}</td><td><div class="acts">${u.status==='Invitado'?`<button class="btn sm" data-act="resend" data-id="${u.id}">Reenviar invitación</button>`:''}${!self&&u.role!=='owner'?`<button class="btn sm ${u.status==='Desactivado'?'':'red'}" data-act="toggleUser" data-id="${u.id}">${u.status==='Desactivado'?'Reactivar':'Desactivar'}</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div></div>
+ <div class="card"><h2>Qué puede hacer cada rol</h2><div class="scroll"><table class="matrix"><thead><tr><th>Permiso</th>${Object.entries(ROLES).map(([k,v])=>`<th class="${k===r?'me':''}">${v.label}</th>`).join('')}</tr></thead><tbody>${Object.entries(PERM).map(([p,l])=>`<tr><td>${l}</td>${Object.entries(ROLES).map(([k,v])=>`<td class="${k===r?'me':''}">${v.perms.includes(p)?'<span class="yes" aria-label="Sí">✓</span>':'<span class="nope" aria-label="No">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`};
+VIEWS.integ=m=>`<div class="kpis"><div class="card"><h2>${esc(m.integration.type)}</h2><p><span class="b ${m.integration.status==='OK'?'ok':'red'}">${m.integration.status==='OK'?'Conectado':'Con error'}</span></p><p class="note">Última sincronización: ${esc(m.integration.last)}</p>${m.integration.error?`<p style="color:var(--red)">${esc(m.integration.error)}</p>`:''}<button class="btn sm" data-act="sync">Probar conexión</button></div>
+ <div class="card"><h2>QR para el mesón</h2><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="qr" aria-label="Código QR de ejemplo" role="img"></div><p class="note">El cliente escanea, escribe su email y recibe sus tickets.<br><b>garantiadigital.cl/q/${esc(m.prefix.toLowerCase())}</b></p></div></div>
+ <div class="card"><h2>API y webhook</h2><p class="note">Para sistemas propios o tiendas online.</p><label>Llave de API<input readonly value="${esc(m.apiKey)}"></label><label style="margin-top:10px">URL de webhook<input readonly value="https://api.garantiadigital.cl/hooks/${esc(m.id)}"></label><div style="margin-top:10px"><button class="btn sm" data-act="rotate">Regenerar llave</button></div></div></div>`;
+VIEWS.audit=m=>`<div class="card"><h2>Quién hizo qué y cuándo</h2><p class="note" style="margin:-6px 0 12px">Incluye los intentos que el sistema rechazó por falta de permisos.</p><div class="scroll"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>${m.audit.map(a=>`<tr class="${a.ok?'':'denied'}"><td style="white-space:nowrap">${esc(a.at)}</td><td>${esc(a.user)}</td><td>${a.ok?'':'<span class="b red">Denegado</span> '}${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Sin registros.</td></tr>'}</tbody></table></div></div>`;
+VIEWS.settings=m=>`<div class="grid2"><form class="card" id="setf"><h2>Datos del comercio</h2><div style="display:grid;gap:12px"><label>Nombre<input id="sn" value="${esc(m.name)}"></label><div class="row"><label>RUT<input id="sr" value="${esc(m.rut)}"></label><label>Prefijo de tickets<input id="sp" value="${esc(m.prefix)}" maxlength="5"></label></div><label>Email de contacto<input id="sc" value="${esc(m.contact)}"></label><button class="btn pri" style="justify-self:start">Guardar</button></div></form>
+ <div class="card"><h2>Plan y período</h2><p style="font-size:22px;font-weight:800;margin:0">Plan ${m.plan} · ${clp(PLANS[m.plan])} + IVA al mes</p><p class="mute">${m.status==='Piloto'?`Piloto gratis hasta el ${fmt(m.period.end)}`:`Período pagado del ${fmt(m.period.start)} al ${fmt(m.period.end)}`}</p><p class="note">Las datos de tus clientes viven en los servidores de TICKEO. Puedes descargarlos cuando quieras.</p><button class="btn sm" data-act="export">Descargar mis datos (planilla)</button></div></div>`;
+
+/* ---------- vistas de la plataforma ---------- */
+VIEWS['p-home']=()=>{const ms=S.merchants,act=ms.filter(m=>m.status==='Activo'),pil=ms.filter(m=>m.status==='Piloto'),sus=ms.filter(m=>m.status==='Suspendido'),err=ms.filter(m=>m.integration.status!=='OK');
+  const t30=ms.reduce((a,m)=>a+m.tickets.filter(x=>left(x.date)>=-30).length,0),ren=ms.filter(m=>m.status==='Activo'&&left(m.period.end)<=30);
+  const mx=Math.max(1,...S.mrr.map(x=>x.v));
+  const att=[...err.map(m=>[m,'Integración con error',m.integration.error,'red']),...sus.map(m=>[m,'Suspendido','Pago del período pendiente','red']),...pil.map(m=>[m,'Piloto termina',`El ${fmt(m.period.end)}: preparar conversación de cierre`,'warn']),...ren.map(m=>[m,'Renovación próxima',`Período termina el ${fmt(m.period.end)}`,'warn'])];
+  return `<div class="kpis"><div class="kpi"><span>Ingreso mensual recurrente</span><b>${clp(mrrNow())}</b><small class="mute">+ IVA, comercios activos</small></div><div class="kpi"><span>Comercios</span><b>${ms.length}</b><small class="mute">${act.length} activos · ${pil.length} en piloto · ${sus.length} suspendidos</small></div><div class="kpi"><span>Tickets emitidos, últimos 30 días</span><b>${t30}</b></div><div class="kpi"><span>Integraciones con error</span><b style="color:${err.length?'var(--red)':'inherit'}">${err.length}</b></div></div>
+  <div class="grid2"><div class="card"><h2>Ingreso mensual recurrente, últimos 6 meses</h2><div class="bars" style="height:180px">${S.mrr.map(x=>`<div><em>${x.v?Math.round(x.v/1000)+' mil':''}</em><i style="height:${x.v/mx*100}%"></i><span>${x.label}</span></div>`).join('')}</div><p class="note">Ejemplo con los planes Esencial ($14.990) e Integrado ($29.990).</p></div>
+  <div class="card"><h2>Requiere atención</h2><ul class="feed">${att.map(([m,a,d,c])=>`<li><span><span class="b ${c}">${a}</span> <b>${esc(m.name)}</b><br><span class="small mute">${esc(d)}</span></span></li>`).join('')||'<li class="mute">Todo en orden.</li>'}</ul></div></div>`};
+VIEWS['p-merch']=()=>`<div class="card"><div class="head" style="margin-bottom:12px"><div><h2 style="margin:0">Comercios</h2><p class="note">Al dar de alta un comercio, su dueño recibe un email para crear su contraseña y entrar a su panel.</p></div><button class="btn pri" data-act="newMerch">Dar de alta comercio</button></div>
+ <div class="scroll"><table><thead><tr><th>Comercio</th><th>Plan</th><th>Estado</th><th>Integración</th><th class="num">Usuarios</th><th class="num">Tickets</th><th>Período hasta</th><th>Acciones</th></tr></thead><tbody>${S.merchants.map(m=>`<tr><td><b>${esc(m.name)}</b><br><span class="small mute">${esc(m.rubro)} · RUT ${esc(m.rut)}</span></td><td>${m.plan}</td><td><span class="b ${m.status==='Activo'?'ok':m.status==='Piloto'?'co':'red'}">${m.status}</span></td><td><span class="b ${m.integration.status==='OK'?'ok':'red'}">${esc(m.integration.type)}</span></td><td class="num">${m.users.length}</td><td class="num">${m.tickets.length}</td><td>${fmt(m.period.end)}</td><td><div class="acts"><button class="btn sm" data-act="support" data-id="${m.id}">Entrar como soporte</button><button class="btn sm ${m.status==='Suspendido'?'':'red'}" data-act="suspend" data-id="${m.id}">${m.status==='Suspendido'?'Reactivar':'Suspender'}</button></div></td></tr>`).join('')}</tbody></table></div></div>`;
+VIEWS['p-integ']=()=>`<div class="card"><div class="scroll"><table><thead><tr><th>Comercio</th><th>Sistema</th><th>Estado</th><th>Última sincronización</th><th>Detalle</th><th></th></tr></thead><tbody>${S.merchants.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.integration.type)}</td><td><span class="b ${m.integration.status==='OK'?'ok':'red'}">${m.integration.status==='OK'?'OK':'Error'}</span></td><td>${esc(m.integration.last)}</td><td class="small">${esc(m.integration.error||'—')}</td><td>${m.integration.status!=='OK'?`<button class="btn sm" data-act="retry" data-id="${m.id}">Reintentar</button>`:''}</td></tr>`).join('')}</tbody></table></div></div>`;
+VIEWS['p-billing']=()=>`<div class="card"><h2>Períodos de 6 meses pagados por adelantado</h2><div class="scroll"><table><thead><tr><th>Comercio</th><th>Plan</th><th>Período</th><th class="num">Monto del período</th><th>Estado</th><th></th></tr></thead><tbody>${S.merchants.map(m=>{const pil=m.status==='Piloto';return `<tr><td><b>${esc(m.name)}</b></td><td>${m.plan}</td><td>${fmt(m.period.start)} al ${fmt(m.period.end)}</td><td class="num">${pil?'—':clp(PLANS[m.plan]*6)+' + IVA'}</td><td><span class="b ${pil?'co':m.period.paid?'ok':'red'}">${pil?'Piloto gratis':m.period.paid?'Pagado':'Pendiente'}</span></td><td>${!pil&&!m.period.paid?`<button class="btn sm" data-act="markPaid" data-id="${m.id}">Registrar pago</button>`:pil?`<button class="btn sm" data-act="convert" data-id="${m.id}">Pasar a pagado</button>`:''}</td></tr>`}).join('')}</tbody></table></div></div>`;
+VIEWS['p-audit']=()=>`<div class="card"><div class="scroll"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>${S.paudit.map(a=>`<tr><td style="white-space:nowrap">${esc(a.at)}</td><td>${esc(a.user)}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</tbody></table></div></div>`;
+
+/* ---------- acciones ---------- */
+const T=id=>M().tickets.find(x=>x.id===id);
+const ACT={
+ view:b=>{const x=T(b.dataset.id);modal(`<h2>${esc(x.code)}</h2><p class="mute" style="margin:0">${esc(x.pname)} · ${clp(x.amount)} · ${esc(x.doc)}</p><div class="row"><div><b>Cliente</b><br>${esc(x.cName)}<br><span class="small mute">${esc(x.email)}</span></div><div><b>Vendedor</b><br>${esc(x.seller)}</div></div><div class="row"><div><b>Ticket de cambio</b><br>${x.exOn?esc(x.exCode)+'<br>'+badge(exState(x)):'Este producto no tiene cambio'}</div><div><b>Garantía</b><br>${x.months} meses<br>${badge(garState(x))}</div></div>${x.voidReason?`<p style="color:var(--red)"><b>Anulado:</b> ${esc(x.voidReason)}</p>`:''}<div><b>Historial de versiones</b><ul class="feed">${x.versions.map(v=>`<li><span>${esc(v.change)}<br><span class="small mute">${esc(v.by)}</span></span><span class="small mute">${esc(v.at)}</span></li>`).join('')}</ul></div><div class="mact"><button class="btn" data-act="resendT" data-id="${x.id}">Reenviar email al cliente</button><button class="btn pri" data-close>Cerrar</button></div>`)},
+ resendT:b=>{const x=T(b.dataset.id);log('Reenvió tickets',`${x.code} a ${x.email}`);save();close();toast(`Email reenviado a ${x.email} (simulado)`)},
+ exuse:b=>{if(!guard('exchange','Registrar un cambio'))return;const x=T(b.dataset.id);x.exUsed=today();x.versions.push({at:now(),by:actor(),change:'Cambio realizado'});log('Registró cambio',x.exCode);save();render();toast('Cambio registrado en '+x.exCode)},
+ edit:b=>{if(!guard('edit','Modificar un ticket'))return;const x=T(b.dataset.id);modal(`<h2>Modificar ${esc(x.code)}</h2><p class="note" style="margin:0">Se crea una nueva versión del ticket y el cliente recibe la versión corregida.</p><label>Email del cliente<input id="ee" value="${esc(x.email)}"></label><label>Meses de garantía<select id="em">${[1,3,6,12,18,24,36].map(n=>`<option ${n===x.months?'selected':''}>${n}</option>`).join('')}</select></label><label>Motivo del cambio<input id="er" placeholder="Ej.: el cliente dio mal su email"></label><p id="eerr" style="color:var(--red);margin:0" aria-live="polite"></p><div class="mact"><button class="btn" data-close>Cancelar</button><button class="btn pri" data-act="editSave" data-id="${x.id}">Guardar nueva versión</button></div>`)},
+ editSave:b=>{const x=T(b.dataset.id),e=$('#ee').value.trim(),mo=Number($('#em').value),r=$('#er').value.trim();if(r.length<4){$('#eerr').textContent='Escribe el motivo del cambio.';return}
+  const ch=[];if(e!==x.email)ch.push(`email ${x.email} → ${e}`);if(mo!==x.months)ch.push(`garantía ${x.months} → ${mo} meses`);if(!ch.length){close();return}
+  x.email=e;x.months=mo;x.end=addMonths(x.date,mo);x.versions.push({at:now(),by:actor(),change:'Modificado: '+ch.join(', ')+'. Motivo: '+r});log('Modificó ticket',`${x.code}: ${ch.join(', ')}`);save();close();render();toast('Nueva versión guardada y enviada al cliente')},
+ void:b=>{if(!guard('void','Anular un ticket'))return;const x=T(b.dataset.id);modal(`<h2>Anular ${esc(x.code)}</h2><p class="note" style="margin:0">El ticket no se borra: queda en el historial como anulado, con quién lo anuló y por qué. El cliente recibe un aviso.</p><label>Motivo<input id="vr" placeholder="Ej.: venta duplicada"></label><p id="verr" style="color:var(--red);margin:0" aria-live="polite"></p><div class="mact"><button class="btn" data-close>Cancelar</button><button class="btn pri" style="background:var(--red);border-color:var(--red)" data-act="voidSave" data-id="${x.id}">Anular ticket</button></div>`)},
+ voidSave:b=>{const x=T(b.dataset.id),r=$('#vr').value.trim();if(r.length<4){$('#verr').textContent='Escribe el motivo.';return}x.status='Anulado';x.voidReason=r;x.versions.push({at:now(),by:actor(),change:'Anulado: '+r});log('Anuló ticket',`${x.code}: ${r}`);save();close();render();toast('Ticket anulado')},
+ emit:()=>{if(!guard('emit','Emitir tickets'))return;const m=M(),p=m.products.find(x=>x.id===$('#pp').value),e=$('#pe').value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){$('#perr').textContent='Escribe un email válido.';return}
+  const cat=m.cats.find(c=>c.id===p.catId),seq=m.tickets.length+1,x=mkTicket(m,p,cat,today(),seq,[$('#pn').value.trim()||'Cliente',e],actor());if($('#pb').value.trim())x.doc=$('#pb').value.trim();
+  m.tickets.unshift(x);log('Emitió tickets',(x.exOn?x.exCode+' y ':'')+x.code+' para '+e);save();
+  $('#plast').innerHTML=`<div class="mail"><b>Email enviado a ${esc(e)} (simulado)</b><br>${x.exOn?`1. Ticket de cambio <b>${esc(x.exCode)}</b>, hasta el ${fmt(x.exEnd)}<br>2. `:'1. '}Garantía <b>${esc(x.code)}</b>, hasta el ${fmt(x.end)}</div>`;$('#pe').value='';$('#pn').value='';$('#pb').value='';$('#perr').textContent='';toast('Tickets emitidos')},
+ addCat:()=>{if(!guard('catalog','Agregar categoría'))return;modal(`<h2>Nueva categoría</h2><label>Nombre<input id="cn"></label><div class="row"><label>Días para cambio (0 = sin cambio)<input id="cd" type="number" min="0" max="45" value="30"></label><label>Garantía (meses)<input id="cm" type="number" min="1" max="60" value="12"></label></div><p id="cerr" style="color:var(--red);margin:0"></p><div class="mact"><button class="btn" data-close>Cancelar</button><button class="btn pri" data-act="catSave">Agregar</button></div>`)},
+ catSave:()=>{const n=$('#cn').value.trim(),d=Number($('#cd').value),mo=Number($('#cm').value);if(!n||(d&&(d<15||d>45))){$('#cerr').textContent='Pon un nombre y un plazo de cambio entre 15 y 45 días, o 0 si no tiene cambio.';return}M().cats.push({id:uid(),name:n,exOn:d>0,exDays:d||30,months:mo||12});log('Agregó categoría',n);save();close();render()},
+ addProd:()=>{if(!guard('catalog','Agregar producto'))return;const m=M();modal(`<h2>Nuevo producto</h2><div class="row"><label>SKU<input id="ps"></label><label>Precio<input id="pr" type="number" min="0"></label></div><label>Nombre<input id="pn2"></label><label>Categoría<select id="pc">${m.cats.map(c=>`<option value="${c.id}">${esc(c.name)} · ${ruleText(c)}</option>`).join('')}</select></label><p id="aerr" style="color:var(--red);margin:0"></p><div class="mact"><button class="btn" data-close>Cancelar</button><button class="btn pri" data-act="prodSave">Agregar</button></div>`)},
+ prodSave:()=>{const n=$('#pn2').value.trim();if(!n){$('#aerr').textContent='Escribe el nombre.';return}M().products.push({id:uid(),sku:$('#ps').value.trim()||'SKU-'+Math.floor(Math.random()*900+100),name:n,catId:$('#pc').value,price:Number($('#pr').value)||0,exOn:null,exDays:null,months:null});log('Agregó producto',n);save();close();render()},
+ import:()=>{if(!guard('catalog','Importar planilla'))return;modal(`<h2>Importar productos desde planilla</h2><p class="note" style="margin:0">En el producto real se sube un archivo CSV o Excel con las columnas SKU, nombre, categoría y precio. Si el comercio está conectado a Bsale u Odoo, los productos se sincronizan solos.</p><div class="mact"><button class="btn pri" data-close>Entendido</button></div>`)},
+ exc:b=>{if(!guard('catalog','Editar excepción'))return;const m=M(),p=m.products.find(x=>x.id===b.dataset.id),c=m.cats.find(x=>x.id===p.catId);
+  modal(`<h2>Excepción para ${esc(p.name)}</h2><p class="note" style="margin:0">Regla de la categoría ${esc(c.name)}: ${ruleText(c)}. Deja un campo en "Igual que la categoría" para heredarlo.</p><label>Ticket de cambio<select id="xo"><option value="">Igual que la categoría</option><option value="1" ${p.exOn===true?'selected':''}>Sí</option><option value="0" ${p.exOn===false?'selected':''}>No, sin cambio</option></select></label><div class="row"><label>Días para cambio<input id="xd" type="number" min="15" max="45" placeholder="${c.exDays}" value="${p.exDays??''}"></label><label>Garantía (meses)<input id="xm" type="number" min="1" max="60" placeholder="${c.months}" value="${p.months??''}"></label></div><p id="xerr" style="color:var(--red);margin:0"></p><div class="mact"><button class="btn" data-act="excClear" data-id="${p.id}">Quitar excepción</button><button class="btn pri" data-act="excSave" data-id="${p.id}">Guardar</button></div>`)},
+ excSave:b=>{const p=M().products.find(x=>x.id===b.dataset.id),o=$('#xo').value,d=$('#xd').value,mo=$('#xm').value;if(d&&(d<15||d>45)){$('#xerr').textContent='El plazo de cambio debe estar entre 15 y 45 días.';return}p.exOn=o===''?null:o==='1';p.exDays=d?Number(d):null;p.months=mo?Number(mo):null;log('Cambió excepción',`${p.name}: ${ruleText(effRule(M(),p))}`);save();close();render();toast('Excepción guardada. Aplica a las próximas ventas.')},
+ excClear:b=>{const p=M().products.find(x=>x.id===b.dataset.id);p.exOn=p.exDays=p.months=null;log('Quitó excepción',p.name);save();close();render()},
+ invite:()=>{if(!guard('users','Invitar usuario'))return;modal(`<h2>Invitar usuario</h2><label>Nombre<input id="un"></label><label>Email<input id="ue" type="email"></label><label>Rol<select id="ur">${Object.entries(ROLES).filter(([k])=>k!=='owner').map(([k,v])=>`<option value="${k}" ${k==='seller'?'selected':''}>${v.label}</option>`).join('')}</select></label><p id="uerr" style="color:var(--red);margin:0"></p><div class="mact"><button class="btn" data-close>Cancelar</button><button class="btn pri" data-act="inviteSave">Enviar invitación</button></div>`)},
+ inviteSave:()=>{const m=M(),n=$('#un').value.trim(),e=$('#ue').value.trim().toLowerCase(),r=$('#ur').value;if(!n||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){$('#uerr').textContent='Escribe nombre y email válidos.';return}
+  if(S.merchants.some(x=>x.users.some(u=>u.email===e))){$('#uerr').textContent='Ese email ya tiene una cuenta.';return}
+  const u={id:uid(),name:n,email:e,role:r,status:'Invitado',pass:null,last:null};m.users.push(u);log('Invitó usuario',`${n} como ${ROLES[r].label}`);save();render();inviteMail(m,u)},
+ resend:b=>{const m=M(),u=m.users.find(x=>x.id===b.dataset.id);log('Reenvió invitación',u.email);save();inviteMail(m,u)},
+ activate:b=>{const m=S.merchants.find(x=>x.id===b.dataset.m),u=m.users.find(x=>x.id===b.dataset.id);modal(`<h2>Crea tu contraseña</h2><p class="note" style="margin:0">Pantalla que ve ${esc(u.name)} al abrir el enlace de activación. El enlace sirve una sola vez y vence en 72 horas.</p><label>Contraseña (mínimo 8 caracteres)<input id="ap" type="password" autocomplete="new-password"></label><label>Repite la contraseña<input id="ap2" type="password" autocomplete="new-password"></label><p id="aperr" style="color:var(--red);margin:0"></p><div class="mact"><button class="btn pri" data-act="activateSave" data-m="${m.id}" data-id="${u.id}">Activar mi cuenta</button></div>`)},
+ activateSave:b=>{const m=S.merchants.find(x=>x.id===b.dataset.m),u=m.users.find(x=>x.id===b.dataset.id),p=$('#ap').value;if(p.length<8||p!==$('#ap2').value){$('#aperr').textContent='Las contraseñas deben coincidir y tener al menos 8 caracteres.';return}
+  u.pass=p;u.status='Activo';m.audit.unshift({at:now(),user:u.name,action:'Activó su cuenta',detail:'',ok:true});save();close();render();toast(`Cuenta activada. ${u.name} ya puede entrar con ${u.email}.`)},
+ toggleUser:b=>{if(!guard('users','Desactivar usuario'))return;const u=M().users.find(x=>x.id===b.dataset.id);u.status=u.status==='Desactivado'?(u.pass?'Activo':'Invitado'):'Desactivado';log(u.status==='Desactivado'?'Desactivó usuario':'Reactivó usuario',u.email);save();render()},
+ sync:()=>{const m=M();if(!guard('integrations','Probar conexión'))return;m.integration.last=now();toast(m.integration.status==='OK'?'Conexión OK':'La conexión sigue fallando: '+m.integration.error,m.integration.status!=='OK');save();render()},
+ rotate:()=>{if(!guard('integrations','Regenerar llave'))return;M().apiKey='gd_live_'+Math.random().toString(36).slice(2,10)+'••••';log('Regeneró llave de API','La llave anterior dejó de funcionar');save();render();toast('Llave regenerada')},
+ export:()=>{if(!guard('billing','Descargar datos'))return;log('Descargó sus datos','Planilla con tickets y clientes');save();toast('En el producto real se descarga una planilla con todos tus tickets y clientes.')},
+ /* plataforma */
+ newMerch:()=>modal(`<h2>Dar de alta un comercio</h2><div class="row"><label>Nombre del comercio<input id="nm"></label><label>RUT<input id="nr"></label></div><div class="row"><label>Rubro<input id="nb" placeholder="Ej.: Ferretería"></label><label>Prefijo de tickets<input id="np" maxlength="5" placeholder="FER"></label></div><div class="row"><label>Plan<select id="npl"><option>Esencial</option><option>Integrado</option></select></label><label>Inicio<select id="nst"><option value="Piloto">Piloto gratis 60 días</option><option value="Activo">Pagado: 6 meses</option></select></label></div><div class="row"><label>Nombre del dueño<input id="non"></label><label>Email del dueño<input id="noe" type="email"></label></div><p id="nerr" style="color:var(--red);margin:0"></p><div class="mact"><button class="btn" data-close>Cancelar</button><button class="btn pri" data-act="newMerchSave">Crear y enviar invitación</button></div>`),
+ newMerchSave:()=>{const v=id=>$(id).value.trim(),e=v('#noe').toLowerCase();if(!v('#nm')||!v('#non')||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){$('#nerr').textContent='Completa nombre del comercio, nombre del dueño y un email válido.';return}
+  if(S.merchants.some(x=>x.users.some(u=>u.email===e))){$('#nerr').textContent='Ese email ya tiene una cuenta.';return}
+  const st=$('#nst').value,t=today(),m={id:'m'+uid(),name:v('#nm'),rut:v('#nr')||'—',rubro:v('#nb')||'—',prefix:(v('#np')||v('#nm').slice(0,3)).toUpperCase(),plan:$('#npl').value,status:st,since:t,integration:{type:'Caja rápida',status:'OK',last:now(),error:''},contact:e,
+   cats:[{id:uid(),name:'Productos',exOn:true,exDays:30,months:12},{id:uid(),name:'Servicios',exOn:false,exDays:30,months:3}],products:[],tickets:[],claims:[],audit:[],users:[{id:uid(),name:v('#non'),email:e,role:'owner',status:'Invitado',pass:null,last:null}],apiKey:'gd_live_'+Math.random().toString(36).slice(2,10)+'••••',
+   period:st==='Piloto'?{start:t,end:addDays(t,60),paid:null}:{start:t,end:addMonths(t,6),paid:false}};
+  S.merchants.push(m);plog('Alta de comercio',`${m.name}, plan ${m.plan} (${st==='Piloto'?'piloto':'pagado'})`);S.mrr[S.mrr.length-1].v=mrrNow();save();render();inviteMail(m,m.users[0])},
+ support:b=>{const m=S.merchants.find(x=>x.id===b.dataset.id);S.session.support=m.id;S.view='home';plog('Soporte',`Entró a ${m.name}`);m.audit.unshift({at:now(),user:'Soporte · Italo',action:'Inició sesión de soporte',detail:'',ok:true});save();render()},
+ exitSupport:()=>{const m=M();m&&m.audit.unshift({at:now(),user:'Soporte · Italo',action:'Terminó sesión de soporte',detail:'',ok:true});S.session.support=null;S.view='p-merch';save();render()},
+ suspend:b=>{const m=S.merchants.find(x=>x.id===b.dataset.id);if(m.status==='Suspendido'){m.status=m.period.paid===null?'Piloto':'Activo';m.period.paid=m.period.paid===null?null:true}else m.status='Suspendido';plog(m.status==='Suspendido'?'Suspendió comercio':'Reactivó comercio',m.name);S.mrr[S.mrr.length-1].v=mrrNow();save();render();toast(m.status==='Suspendido'?`${m.name} suspendido: sus usuarios no pueden entrar, pero sus clientes siguen viendo sus tickets.`:`${m.name} reactivado`)},
+ retry:b=>{const m=S.merchants.find(x=>x.id===b.dataset.id);m.integration.status='OK';m.integration.error='';m.integration.last=now();plog('Reintentó integración',`${m.name}: ${m.integration.type} OK`);save();render();toast('Integración restablecida')},
+ markPaid:b=>{const m=S.merchants.find(x=>x.id===b.dataset.id);m.period.paid=true;if(m.status==='Suspendido')m.status='Activo';plog('Registró pago',`${m.name}: ${clp(PLANS[m.plan]*6)} + IVA`);S.mrr[S.mrr.length-1].v=mrrNow();save();render();toast('Pago registrado')},
+ convert:b=>{const m=S.merchants.find(x=>x.id===b.dataset.id),t=today();m.status='Activo';m.period={start:t,end:addMonths(t,6),paid:false};plog('Piloto convertido',`${m.name} pasa a plan ${m.plan} pagado`);S.mrr[S.mrr.length-1].v=mrrNow();save();render();toast('Comercio activo. Falta registrar el pago del período.')}
+};
+function inviteMail(m,u){modal(`<h2>Invitación enviada</h2><div class="mail"><span class="small mute">Email simulado para ${esc(u.email)}</span><br><b>Te invitaron a ${esc(m.name)} en TICKEO</b><br>Hola ${esc(u.name)}, tu rol es <b>${ROLES[u.role].label}</b>. Crea tu contraseña con este enlace (válido por 72 horas, un solo uso).</div><p class="note" style="margin:0">Nadie más conoce la contraseña: la crea la persona invitada.</p><div class="mact"><button class="btn" data-close>Cerrar</button><button class="btn pri" data-act="activate" data-m="${m.id}" data-id="${u.id}">Abrir enlace de activación</button></div>`)}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){S.view=n.dataset.nav;save();render();window.scrollTo({top:0});return}
+  const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]){e.preventDefault();ACT[a.dataset.act](a)}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='switch'){const acc=accounts().find(x=>x.email===t.value);if(!acc)return;if(acc.role==='platform'){S.session={platform:true};S.view='p-home'}else{const m=S.merchants.find(x=>x.users.some(u=>u.email===acc.email));S.session={email:acc.email,mid:m.id};S.view='home';m.users.find(u=>u.email===acc.email).last=today()}save();render();return}
+  if(t.dataset.claim){if(!guard('claims','Cambiar estado de solicitud')){render();return}const c=M().claims.find(x=>x.id===t.dataset.claim);c.status=t.value;log('Actualizó solicitud',`${c.status}`);save();render();return}
+  if(t.dataset.role){if(!guard('users','Cambiar rol')){render();return}const u=M().users.find(x=>x.id===t.dataset.role);u.role=t.value;log('Cambió rol',`${u.name} ahora es ${ROLES[u.role].label}`);save();render();toast(`${u.name} ahora es ${ROLES[u.role].label}. Sus permisos cambian desde su próxima acción.`);return}
+  if(t.dataset.cat){if(!guard('catalog','Cambiar regla')){render();return}const c=M().cats.find(x=>x.id===t.dataset.cat),f=t.dataset.f;
+    if(f==='exOn')c.exOn=t.checked;if(f==='months')c.months=Number(t.value);if(f==='exDays'){const n=Number(t.value);if(n<15||n>45){toast('El plazo de cambio debe estar entre 15 y 45 días.',true);render();return}c.exDays=n}
+    log('Cambió regla',`${c.name}: ${ruleText(c)}`);save();render();toast('Regla guardada. Aplica a las próximas ventas.');return}
+  if(t.id==='pp')posPreview();if(t.id==='tf'){S.tf=t.value;$('#tbody').innerHTML=ticketRows(M())}});
+document.addEventListener('input',e=>{if(e.target.id==='tq'){S.tq=e.target.value;$('#tbody').innerHTML=ticketRows(M())}});
+document.addEventListener('submit',e=>{if(e.target.id==='setf'){e.preventDefault();if(!guard('settings','Editar datos del comercio'))return;const m=M();m.name=$('#sn').value.trim()||m.name;m.rut=$('#sr').value.trim();m.prefix=$('#sp').value.trim().toUpperCase()||m.prefix;m.contact=$('#sc').value.trim();log('Editó datos del comercio','');save();render();toast('Datos guardados')}
+  if(e.target.id==='posf'){e.preventDefault();ACT.emit()}});
+new MutationObserver(()=>{if($('#pp')&&!$('#ppv').innerHTML)posPreview()}).observe($('#main'),{childList:true});
+document.addEventListener('click',e=>{if(e.target.id==='logout'){M()&&!support()&&log('Cerró sesión','');S.session=null;save();renderLogin()}if(e.target.id==='menuBtn')$('#side').classList.toggle('open')});
+let armed=false;$('#reset').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='¿Borrar todo y reiniciar?';setTimeout(()=>{armed=false;e.target.textContent='Reiniciar demo'},4000);return}try{localStorage.removeItem(KEY)}catch(err){}S=seedAll();save();armed=false;e.target.textContent='Reiniciar demo';renderLogin()});
+boot();
+}
+</script>
+</body>
+</html>

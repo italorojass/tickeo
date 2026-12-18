@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.png">
+<title>TICKEO · Tickets de cambio y garantía automáticos</title>
+<meta name="description" content="Cada boleta genera su ticket de cambio y su garantía digital, sin escribir nada. Prueba gratis 60 días.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confiable y concreto, como un buen comerciante de barrio que además es ordenado.
+   IDEA: la colilla del talonario: ticket de cambio + garantía, con perforación y timbre.
+   PICTURE: los dos tickets reales apilados sobre el campo cobalto, con el aviso que recibe el cliente.
+   COLOUR and TYPE: cobalto #2340d8 dominante, verde azulado #0E8F76 del ticket de cambio, rojo timbre #F35853 para la acción; Archivo.
+   LAYOUT: hero con formulario de email arriba; problema, cómo funciona, beneficios, integraciones, piloto, preguntas y formulario final.
+   WORDPRESS: cada <section> lleva un comentario con el bloque sugerido; el formulario se reemplaza por el plugin de formularios. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1122);--ink:light-dark(#16192b,#eceef7);--mute:light-dark(#555b74,#a6abc6);--line:light-dark(#dde1ee,#283057);--soft:light-dark(#f3f5fb,#151a33);--co:#2340d8;--co-deep:light-dark(#1a31b0,#16248a);--teal:#0E8F76;--red:#F35853;--paper:#ffffff;--paper-ink:#16192b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+.band{padding:clamp(56px,8vw,104px) 0}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.2vw,58px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(30px,3.8vw,44px);font-weight:800}
+h3{font-size:21px;font-weight:600}
+p{margin:0}
+.lead{font-size:clamp(18px,1.6vw,20px);max-width:56ch}
+.mute{color:var(--mute)}
+/* botones y formulario */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:12px;border:0;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#D9443F}
+.btn-ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+.lead-form{display:grid;gap:12px;max-width:520px}
+.choice{display:flex;flex-wrap:wrap;gap:8px}
+.choice label{position:relative;cursor:pointer}
+.choice input{position:absolute;opacity:0;inset:0}
+.choice span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);font-size:15px;font-weight:500}
+.choice input:checked+span{background:#fff;color:var(--co);border-color:#fff;font-weight:600}
+.choice input:focus-visible+span{outline:3px solid #ffd34d;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{flex:1 1 240px}
+input,select{font:inherit;font-size:16px;min-height:52px;padding:0 16px;border-radius:12px;border:1.5px solid transparent;background:#fff;color:#16192b;width:100%}
+.row .btn{flex:0 0 auto}
+.fine{font-size:14px}
+.form-err{color:#ffd9d2;font-weight:600;font-size:15px;min-height:1.4em}
+.step2{display:grid;gap:10px}
+.step2 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.done{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);border-radius:16px;padding:20px 22px;max-width:520px}
+.done b{display:block;font-size:22px;margin-bottom:4px}
+/* encabezado */
+.top{position:sticky;top:0;z-index:10;background:var(--co);color:#fff;border-bottom:1px solid rgba(255,255,255,.15)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none}
+.logo svg{flex:none}
+.nav{display:flex;gap:22px;align-items:center;font-weight:500;font-size:15px}
+.nav a{text-decoration:none;opacity:.9}.nav a:hover{opacity:1;text-decoration:underline}
+.nav .btn{min-height:44px;padding:0 18px}
+/* hero */
+.hero{background:var(--co);color:#fff;padding:clamp(36px,6vw,80px) 0 clamp(56px,7vw,96px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,64px);align-items:center}
+.hero .lead{color:#dfe4ff;margin:18px 0 26px}
+.tag{display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;margin-bottom:18px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:15px;color:#dfe4ff}
+.trust span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#23C2A2;margin-right:8px;vertical-align:middle}
+/* la imagen: dos tickets */
+.art{position:relative;min-height:540px}
+.stub{position:absolute;width:min(330px,78%);background:var(--paper);color:var(--paper-ink);border-radius:16px;box-shadow:0 26px 50px rgba(5,10,60,.35);overflow:hidden;font-size:14px}
+.stub header{padding:16px 20px 14px;color:#fff}
+.stub header b{display:block;font-size:17px}
+.stub header small{opacity:.85}
+.stub .body{padding:14px 20px 16px;position:relative}
+.stub .k{font-size:11.5px;font-weight:600;color:#6b7089}
+.stub .code{font:700 17px Menlo,Consolas,monospace;margin-bottom:10px}
+.stub .box{border-radius:10px;padding:10px 14px;margin-top:10px}
+.stub .big{font-size:28px;font-weight:800;line-height:1.1}
+.stub .perf{border-top:2px dashed #c4c9db;margin:0 14px;position:relative}
+.stub .perf::before,.stub .perf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--co)}
+.stub .perf::before{left:-26px}.stub .perf::after{right:-26px}
+.stub .foot{display:flex;gap:12px;align-items:center;padding:14px 20px 18px}
+.qr{width:64px;height:64px;flex:none;background:
+  conic-gradient(from 90deg at 30% 30%,#16192b 25%,transparent 0) 0 0/16px 16px,
+  linear-gradient(#16192b,#16192b) 0 0/22px 22px no-repeat,linear-gradient(#16192b,#16192b) 100% 0/22px 22px no-repeat,linear-gradient(#16192b,#16192b) 0 100%/22px 22px no-repeat;border-radius:4px;opacity:.9}
+.stamp{position:absolute;right:18px;top:62px;transform:rotate(-9deg);border:3px solid var(--red);color:var(--red);font-weight:800;font-size:17px;padding:2px 10px;border-radius:6px;opacity:.9}
+.s-war{right:0;top:0}.s-war header{background:var(--co-deep)}.s-war .box{background:#eef1fc}.s-war .big{color:var(--co)}
+.s-ex{left:0;top:110px;transform:rotate(-4deg)}.s-ex header{background:var(--teal)}.s-ex .box{background:#E6F7F3}.s-ex .big{color:var(--teal)}
+.toastx{position:absolute;right:4%;bottom:0;background:#fff;color:#16192b;border-radius:14px;padding:12px 16px;box-shadow:0 18px 36px rgba(5,10,60,.3);display:flex;gap:12px;align-items:center;max-width:300px;font-size:14px;animation:pop .7s .6s both ease-out}
+.toastx i{width:36px;height:36px;border-radius:10px;background:var(--red);flex:none;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){.toastx{animation:none}html{scroll-behavior:auto}}
+/* secciones */
+.kicker{font-weight:600;color:var(--co);margin-bottom:10px}
+:root[data-theme=dark] .kicker{color:#8fa0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .kicker{color:#8fa0ff}}
+.head{max-width:720px;margin-bottom:clamp(30px,4vw,48px)}
+.head p{margin-top:14px;color:var(--mute)}
+.pains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pain{background:var(--soft);border-radius:18px;padding:26px}
+.pain b{display:block;font-size:44px;line-height:1;color:var(--red);margin-bottom:12px;font-weight:800}
+.pain p{color:var(--mute);margin-top:8px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
+.step{border-top:4px solid var(--co);padding-top:20px}
+.step:nth-child(3){border-color:var(--teal)}
+.step .n{font-size:15px;font-weight:600;color:var(--mute);margin-bottom:6px}
+.step p{color:var(--mute);margin-top:8px}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{border:1.5px solid var(--line);border-radius:20px;padding:28px}
+.card h3{margin-bottom:14px}
+.card ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.card li{padding-left:28px;position:relative}
+.card li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:8px;border-left:3px solid var(--co);border-bottom:3px solid var(--co);transform:rotate(-45deg)}
+.card.cli li::before{border-color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.chips span{border:1.5px solid var(--line);border-radius:999px;padding:10px 18px;font-weight:600}
+.chips em{font-style:normal;font-weight:500;color:var(--mute);font-size:14px;margin-left:6px}
+.pilot{background:var(--soft)}
+.pilot .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.seats{display:flex;gap:10px;margin:22px 0 10px}
+.seats i{width:44px;height:44px;border-radius:12px;border:2.5px dashed var(--co);display:block}
+.seats i.on{background:var(--co);border-style:solid}
+.offer{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.offer li{background:var(--bg);border-radius:14px;padding:16px 18px;border:1.5px solid var(--line)}
+.offer b{display:block}
+.faq{max-width:820px}
+.faq details{border-bottom:1.5px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-weight:600;font-size:19px;position:relative;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:16px;font-size:28px;font-weight:400;color:var(--co)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 0 20px;color:var(--mute);max-width:68ch}
+.final{background:var(--co);color:#fff;text-align:left}
+.final .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.final p.lead{color:#dfe4ff;margin-top:14px}
+footer{padding:32px 0;font-size:15px;color:var(--mute);border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+.sample{font-size:13px;color:var(--mute);margin-top:14px}
+.hero .sample{color:#b9c3ff}
+@media(max-width:920px){.hero .wrap,.pilot .wrap,.final .wrap{grid-template-columns:minmax(0,1fr)}.art{min-height:560px;max-width:520px;width:100%;margin:0 auto}.nav a:not(.btn){display:none}}
+@media(max-width:760px){.pains,.steps,.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.art{min-height:560px}.stub{width:84%}.toastx{max-width:250px;bottom:-6px}}
+.logomark{height:32px;width:auto;display:block}
+</style>
+</head>
+<body>
+
+<!-- WP: Header (logo + menú + botón) -->
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#inicio" aria-label="TICKEO, inicio"><img src="logo.png" alt="TICKEO" class="logomark"></a>
+    <nav class="nav" aria-label="Principal">
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#beneficios">Beneficios</a>
+      <a href="#preguntas">Preguntas</a>
+      <a class="btn btn-red" href="#demo">Pedir demo</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+<!-- WP: Bloque Cover / Columnas — Hero con formulario de captura -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">Piloto gratis por 60 días</span>
+      <h1>La boleta sale, el ticket de cambio y la garantía también</h1>
+      <p class="lead">Cada venta genera sola su ticket de cambio y su garantía digital, con QR y fecha de vencimiento. Tu cliente nunca los pierde y tú los encuentras en dos segundos.</p>
+      <div data-lead-form></div>
+      <div class="trust"><span>Sin contrato</span><span>Lo dejamos configurado por ti</span><span>Se conecta con tu sistema de boletas</span></div>
+    </div>
+    <div class="art" aria-label="Ejemplo de un ticket de cambio y un ticket de garantía digitales" role="img">
+      <div class="stub s-war">
+        <header><b>Electro Taller</b><small>Ticket de garantía · paso 2</small></header>
+        <div class="body"><div class="k">N° de ticket</div><div class="code">GAR-2026-0148</div><div class="k">Producto</div><div>Lavadora carga frontal 9 kg</div>
+          <div class="box"><div class="k">Cobertura</div><div class="big">12 meses</div><div class="k">hasta el 02-12-2027</div></div></div>
+      </div>
+      <div class="stub s-ex">
+        <header><b>Electro Taller</b><small>Ticket de cambio · paso 1</small></header>
+        <div class="body"><span class="stamp">VIGENTE</span><div class="k">N° de ticket</div><div class="code">GAR-2026-0148-C</div><div class="k">Cliente</div><div>Camila Rojas</div>
+          <div class="box"><div class="k">Plazo para cambio</div><div class="big">30 días</div><div class="k">hasta el 01-01-2027</div></div></div>
+        <div class="perf"></div>
+        <div class="foot"><span class="qr" aria-hidden="true"></span><div><b>Presenta este ticket</b><div class="k">para cambiar tu producto</div></div></div>
+      </div>
+      <div class="toastx"><i>2</i><div><b>Nuevos tickets en tu cuenta</b><div class="mute" style="color:#555b74">Cambio y garantía de Electro Taller</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WP: Bloque Columnas (3) — El problema -->
+<section class="band" id="problema">
+  <div class="wrap">
+    <div class="head"><p class="kicker">El problema</p><h2>Las garantías en papel se pierden, y las discusiones llegan al mesón</h2></div>
+    <div class="pains">
+      <div class="pain"><b>1</b><h3>El cliente vuelve sin la boleta</h3><p>Y tienes que buscar la venta en un cuaderno, una planilla o el sistema, mientras otros esperan.</p></div>
+      <div class="pain"><b>2</b><h3>Nadie recuerda el plazo</h3><p>¿Eran 15 o 30 días para el cambio? ¿La garantía era de 6 meses o de un año? Cada duda termina en discusión.</p></div>
+      <div class="pain"><b>3</b><h3>Reclamos desordenados</h3><p>Las fallas llegan por WhatsApp, llamadas y visitas, sin el producto, la fecha ni el número de serie.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- WP: Bloque Columnas (3) — Cómo funciona -->
+<section class="band" id="como-funciona" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><p class="kicker">Cómo funciona</p><h2>Configuras una vez y te olvidas</h2><p>Llenas tus datos y tus plazos una sola vez. Desde ahí, cada venta hace el trabajo sola.</p></div>
+    <div class="steps">
+      <div class="step"><div class="n">Paso 1</div><h3>Conectas tu sistema</h3><p>Lo enlazamos con tu sistema de boletas o tu tienda online. Si no usas ninguno, emites desde el celular en 20 segundos.</p></div>
+      <div class="step"><div class="n">Paso 2</div><h3>Vendes como siempre</h3><p>Defines tus reglas: cuántos días para cambio (de 15 a 45) y cuántos meses de garantía por producto.</p></div>
+      <div class="step"><div class="n">Paso 3</div><h3>Tu cliente recibe sus tickets</h3><p>Primero el de cambio y luego la garantía, por WhatsApp o email, y guardados en su cuenta junto a los de otras tiendas.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- WP: Bloque Columnas (2) — Beneficios -->
+<section class="band" id="beneficios" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><p class="kicker">Beneficios</p><h2>Menos tiempo en el mesón, más clientes que vuelven</h2></div>
+    <div class="split">
+      <div class="card">
+        <h3>Para tu negocio</h3>
+        <ul>
+          <li>Ticket de cambio y garantía automáticos en cada boleta, sin escribir dos veces.</li>
+          <li>Plazos de cambio y garantía configurables por producto o categoría.</li>
+          <li>Buscas cualquier venta por RUT, número de serie o escaneando el QR.</li>
+          <li>Solicitudes de garantía ordenadas en un solo lugar, con su historial.</li>
+          <li>Registras los cambios realizados para que no se usen dos veces.</li>
+        </ul>
+      </div>
+      <div class="card cli">
+        <h3>Para tus clientes</h3>
+        <ul>
+          <li>Sus tickets llegan solos al celular, con QR y fecha de vencimiento.</li>
+          <li>Ven en una sola cuenta las garantías de todas las tiendas que usan la app.</li>
+          <li>Reciben un aviso antes de que venza su plazo de cambio o su garantía.</li>
+          <li>Reportan una falla en línea, sin tener que ir a preguntar.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WP: Bloque Grupo — Integraciones -->
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><p class="kicker">Integraciones</p><h2>Funciona con lo que ya usas</h2><p>Estamos construyendo las conexiones según los sistemas que usan nuestros comercios piloto. Si el tuyo no está, cuéntanos cuál es.</p></div>
+    <div class="chips"><span>Bsale <em>en desarrollo</em></span><span>WooCommerce <em>en desarrollo</em></span><span>Shopify <em>en desarrollo</em></span><span>Jumpseller <em>en desarrollo</em></span><span>API para sistemas propios</span><span>Sin sistema: desde el celular</span></div>
+  </div>
+</section>
+
+<!-- WP: Bloque Columnas (2) — Oferta del piloto -->
+<section class="band pilot" id="piloto">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Programa de comercios fundadores</p>
+      <h2>Buscamos 5 comercios para el piloto</h2>
+      <p class="lead mute" style="margin-top:14px">Queremos construir esto junto a negocios reales. A cambio de tu opinión, lo usas gratis y con atención directa.</p>
+      <div class="seats" aria-label="5 cupos disponibles"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="fine mute">5 cupos disponibles en Santiago</p>
+    </div>
+    <ul class="offer">
+      <li><b>60 días gratis, sin contrato</b>Usas todas las funciones en todas tus ventas con garantía.</li>
+      <li><b>Configuración incluida</b>Dejamos cargados tu logo, tus productos y tus plazos de cambio y garantía.</li>
+      <li><b>Precio de fundador</b>Si decides seguir, mantienes un precio preferente.</li>
+      <li><b>Línea directa con quien lo construye</b>Tus ideas entran al producto.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- WP: Bloque Detalles (acordeón) — Preguntas frecuentes -->
+<section class="band" id="preguntas">
+  <div class="wrap faq">
+    <div class="head"><p class="kicker">Preguntas frecuentes</p><h2>Lo que nos suelen preguntar</h2></div>
+    <details><summary>¿Cuál es la diferencia entre el ticket de cambio y la garantía?</summary><p>El ticket de cambio cubre el plazo para cambiar un producto sin uso, normalmente entre 15 y 45 días; tú defines cuántos. La garantía cubre fallas del producto durante meses o años. Se generan los dos con cada venta: primero el de cambio y luego la garantía.</p></details>
+    <details><summary>¿Tengo que escribir los datos de cada venta?</summary><p>Si conectamos tu sistema de boletas o tu tienda online, no: los tickets salen solos al emitir la venta. Si no usas sistema, emitir un ticket desde el celular toma unos 20 segundos.</p></details>
+    <details><summary>¿Mis clientes tienen que descargar una aplicación?</summary><p>No. Reciben sus tickets por WhatsApp o email. Si quieren, pueden crear una cuenta gratis para ver todas sus garantías en un solo lugar.</p></details>
+    <details><summary>¿Reemplaza la garantía legal?</summary><p>No. Tus tickets se suman a la garantía legal que establece la Ley del Consumidor, y pueden mencionarla en el texto del ticket.</p></details>
+    <details><summary>¿Qué pasa con los datos de mis clientes?</summary><p>Son de tu negocio. Cada cliente solo ve sus propios tickets después de verificar su email, y puedes descargar tu información cuando quieras.</p></details>
+    <details><summary>¿Cuánto cuesta después del piloto?</summary><p>Durante el piloto no pagas nada. Después habrá planes mensuales según la cantidad de tickets, y los comercios fundadores mantienen un precio preferente.</p></details>
+  </div>
+</section>
+
+<!-- WP: Bloque Cover / Columnas — Formulario final -->
+<section class="band final" id="demo">
+  <div class="wrap">
+    <div>
+      <h2>Te lo mostramos en 10 minutos, en tu local o por videollamada</h2>
+      <p class="lead">Déjanos tu email y te contactamos para coordinar la demo. Si prefieres, solo te avisamos cuando abramos nuevos cupos.</p>
+    </div>
+    <div data-lead-form></div>
+  </div>
+</section>
+</main>
+
+<!-- WP: Footer -->
+<footer>
+  <div class="wrap">
+    <span>© 2026 TICKEO · Santiago, Chile</span>
+    <span><a href="#">Política de privacidad</a> · <a href="mailto:hola@ejemplo.cl">hola@ejemplo.cl</a></span>
+  </div>
+</footer>
+
+<!-- Plantilla del formulario. WP: reemplazar por el formulario del plugin (WPForms, Fluent Forms o Contact Form 7) conectado a tu herramienta de email. -->
+<template id="lead-tpl">
+  <form class="lead-form" novalidate>
+    <div class="choice" role="radiogroup" aria-label="¿Qué te interesa?">
+      <label><input type="radio" name="interes" value="demo" checked><span>Quiero una demo</span></label>
+      <label><input type="radio" name="interes" value="avisar"><span>Solo avísenme</span></label>
+    </div>
+    <div class="row">
+      <input type="email" name="email" placeholder="tu@negocio.cl" aria-label="Tu email" autocomplete="email" required>
+      <button class="btn btn-red" type="submit">Quiero probarlo</button>
+    </div>
+    <p class="form-err" aria-live="polite"></p>
+    <p class="fine" style="opacity:.8">Solo usamos tu email para contactarte por esto. Sin spam.</p>
+  </form>
+</template>
+<template id="step2-tpl">
+  <form class="lead-form step2" novalidate>
+    <p><b style="font-size:20px">¡Listo, recibimos tu email!</b><br>Cuéntanos un poco más para preparar tu demo (opcional):</p>
+    <div class="two">
+      <input name="negocio" placeholder="Nombre del negocio" aria-label="Nombre del negocio">
+      <select name="rubro" aria-label="Rubro"><option value="">Rubro</option><option>Servicio técnico o reparaciones</option><option>Electrodomésticos o tecnología</option><option>Bicicletas</option><option>Óptica o relojería</option><option>Muebles o colchones</option><option>Ropa o calzado</option><option>Tienda online</option><option>Otro</option></select>
+      <input name="whatsapp" type="tel" placeholder="WhatsApp" aria-label="WhatsApp" autocomplete="tel">
+      <select name="sistema" aria-label="Sistema de boletas"><option value="">¿Con qué haces boletas?</option><option>Bsale</option><option>Defontana</option><option>WooCommerce</option><option>Shopify</option><option>Jumpseller</option><option>Portal del SII</option><option>Otro</option><option>No sé</option></select>
+    </div>
+    <div class="row"><button class="btn btn-red" type="submit">Enviar datos</button><button class="btn btn-ghost" type="button" data-skip>Omitir</button></div>
+  </form>
+</template>
+
+<script>
+{
+  /* Maqueta: los datos no se envían a ningún lado; quedan en la consola.
+     En WordPress, el plugin de formularios guarda el lead y lo envía a tu correo o CRM. */
+  const leads = [];
+  const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+  const thanks = (box, lead) => {
+    box.innerHTML = `<div class="done" role="status"><b>¡Gracias!</b>${lead.interes === 'demo' ? 'Te escribiremos en menos de 24 horas hábiles para coordinar tu demo.' : 'Te avisaremos cuando abramos nuevos cupos.'}</div>`;
+  };
+  const mount = box => {
+    box.replaceChildren(document.getElementById('lead-tpl').content.cloneNode(true));
+    const f = box.querySelector('form');
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const email = f.email.value, err = f.querySelector('.form-err');
+      if (!emailOk(email)) { err.textContent = 'Revisa tu email, parece incompleto.'; f.email.focus(); return; }
+      const lead = { email: email.trim(), interes: f.interes.value, fecha: new Date().toISOString() };
+      leads.push(lead); console.log('Lead (maqueta):', lead);
+      box.replaceChildren(document.getElementById('step2-tpl').content.cloneNode(true));
+      const f2 = box.querySelector('form');
+      f2.querySelector('input').focus();
+      f2.addEventListener('submit', e2 => {
+        e2.preventDefault();
+        Object.assign(lead, Object.fromEntries(new FormData(f2)));
+        console.log('Lead completo (maqueta):', lead);
+        thanks(box, lead);
+      });
+      f2.querySelector('[data-skip]').addEventListener('click', () => thanks(box, lead));
+    });
+  };
+  document.querySelectorAll('[data-lead-form]').forEach(mount);
+}
+</script>
+</body>
+</html>
