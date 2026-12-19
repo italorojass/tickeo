@@ -135,6 +135,28 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.stage{order:-1}.stick{position:static}.merch{margin-left:0}}
 @media(max-width:600px){.list li{grid-template-columns:minmax(0,1fr) auto}.list li .li-act{grid-column:1/-1}}
 .logomark{height:30px;width:auto;display:block;margin-bottom:14px}
+.lines{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.ln{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.ln .n{font-weight:800;color:var(--co);font-variant-numeric:tabular-nums}
+.ln .t{font-weight:600;overflow-wrap:anywhere}
+.ln button{min-height:38px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--field);color:var(--red);font:inherit;font-size:14px;cursor:pointer}
+.ln .meta{grid-column:2/-1;font-size:14px;color:var(--mute)}
+.lineAdd{border:1.5px dashed var(--line);border-radius:14px;padding:16px}
+.noLines{color:var(--mute);font-size:15px;margin:0 0 14px}
+.items{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.it{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.it.off{opacity:.62}
+.it .ihead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.it .num{font-weight:800;color:var(--co);font-variant-numeric:tabular-nums}
+.it .nm{font-weight:600;overflow-wrap:anywhere}
+.it .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.it .acts button{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.it .acts button.go{background:var(--co);border-color:var(--co);color:#fff}
+.it .acts button.warn{color:var(--red)}
+.it .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.giftbox{background:var(--soft);border-left:4px solid var(--ok);border-radius:8px;padding:10px 14px;margin-top:10px;font-size:15px}
+.giftbox.wait{border-left-color:var(--warn)}
+.gcode{font-family:Menlo,Consolas,monospace;font-weight:800;letter-spacing:3px;color:var(--co);font-size:20px}
 </style>
 </head>
 <body>
@@ -167,28 +189,27 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
       <div class="row" style="margin-top:8px"><label>Días para cambio por defecto (15 a 45)<input id="exDaysDef" type="number" min="15" max="45" inputmode="numeric"></label></div>
       <div class="row"><label>Condiciones de cambio (por defecto)<textarea id="exConds" maxlength="320"></textarea></label></div>
     </details>
-    <fieldset><legend>Cliente</legend>
+    <fieldset><legend>Cliente que compra</legend>
       <div class="row"><label>Nombre<input id="cName"></label><label>RUT<input id="cRut" placeholder="12.345.678-5"></label></div>
       <div class="row"><label>Email<input id="cEmail" type="email" inputmode="email"></label><label>Teléfono<input id="cPhone" inputmode="tel"></label></div>
       <p class="hint" id="cHint"></p>
     </fieldset>
-    <fieldset><legend>Venta</legend>
-      <div class="row"><label>Tipo<select id="kind"><option>Producto</option><option>Servicio</option></select></label><label>Fecha de venta<input id="saleDate" type="date"></label></div>
-      <div class="row"><label>Descripción del producto o servicio<input id="desc" maxlength="90"></label></div>
-      <div class="row"><label>Marca / modelo<input id="brand"></label><label>N° de serie<input id="serial"></label></div>
-      <div class="row"><label>Boleta / factura<input id="doc"></label><label>Monto (CLP)<input id="amount" inputmode="numeric"></label></div>
+    <fieldset><legend>Datos de la compra</legend>
+      <div class="row"><label>Boleta / factura<input id="doc"></label><label>Fecha de venta<input id="saleDate" type="date"></label></div>
     </fieldset>
-    <fieldset><legend>1. Ticket de cambio</legend>
-      <label class="chk"><input id="exOn" type="checkbox" checked> Generar ticket de cambio antes de la garantía</label>
-      <div id="exBox"><div class="chips" id="exChips" role="group" aria-label="Días para cambio"></div>
-        <div class="row" style="margin-top:12px"><label>Días para cambio (15 a 45)<input id="exDays" type="number" min="15" max="45" inputmode="numeric" value="30"></label></div></div>
-    </fieldset>
-    <fieldset><legend>2. Garantía</legend>
-      <div class="chips" id="chips" role="group" aria-label="Duración de la garantía"></div>
-      <input id="months" type="hidden" value="12">
+    <fieldset><legend>Productos de la compra</legend>
+      <div id="lines" class="lines"></div>
+      <div class="lineAdd">
+        <div class="row"><label>Tipo<select id="kind"><option>Producto</option><option>Servicio</option></select></label><label>Monto (CLP)<input id="amount" inputmode="numeric"></label></div>
+        <div class="row"><label>Descripción del producto o servicio<input id="desc" maxlength="90" list="cat"><datalist id="cat"></datalist></label></div>
+        <div class="row"><label>Marca / modelo<input id="brand"></label><label>N° de serie<input id="serial"></label></div>
+        <div class="row"><label>Garantía<select id="months"></select></label><label>Días para cambio (0 = sin cambio)<input id="exDays" type="number" min="0" max="45" inputmode="numeric"></label></div>
+        <p class="err" id="lineErr" aria-live="polite"></p>
+        <button type="button" class="btn co" id="addLine">Agregar producto a la compra</button>
+      </div>
     </fieldset>
     <p class="err" id="err" aria-live="polite"></p>
-    <div class="actions"><button type="button" class="btn main" id="emit">Emitir y guardar</button><button type="button" class="btn" id="new">Nuevo ticket</button></div>
+    <div class="actions"><button type="button" class="btn main" id="emit">Emitir compra</button><button type="button" class="btn" id="new">Nueva compra</button></div>
   </form>
   <aside class="stage">
     <div class="stick">
@@ -265,7 +286,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='gt_demo_v2';
+const KEY='gt_demo_v3';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>iso(new Date());
@@ -286,17 +307,48 @@ const emailOk=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s||'').trim());
 const status=t=>{const d=daysLeft(t.end);return d<0?['no','Vencida']:d<=30?['soon',d===0?'Vence hoy':`Vence en ${d} d`]:['ok','Vigente']};
 
 let S=null;
-try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.merchants)S=v}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.merchants&&v.purchases)S=v}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const M=()=>S.merchants.find(m=>m.id===S.session.merchantId)||S.merchants[0];
-function nextCode(m,year){const base=(m.prefix||'TKT').toUpperCase()+'-'+year+'-';let max=0;for(const h of S.tickets)if(h.merchantId===m.id&&h.code.startsWith(base))max=Math.max(max,parseInt(h.code.slice(base.length))||0);return base+String(max+1).padStart(4,'0')}
-function build(m,d,issued){const r={...d,merchantId:m.id,bName:m.name,bRut:m.rut,bContact:m.contact,covers:d.covers??m.covers,excludes:d.excludes??m.excludes,legal:d.legal??m.legal,months:Number(d.months)||12};r.saleDate=r.saleDate||today();r.issued=issued||today();r.end=addMonths(r.saleDate,r.months);r.code=nextCode(m,r.issued.slice(0,4));r.exOn=!!(d.exOn??(r.kind!=='Servicio'));if(r.exOn){r.exDays=clampEx(d.exDays??m.exDays);r.exEnd=addDays(r.saleDate,r.exDays);r.exCode=r.code+'-C';r.exConds=d.exConds??m.exConds;r.exUsed=null}return r}
+function nextCode(m,year){const base=(m.prefix||'TKT').toUpperCase()+'-'+year+'-';let max=0;for(const p of S.purchases)if(p.merchantId===m.id&&p.code.startsWith(base))max=Math.max(max,parseInt(p.code.slice(base.length))||0);return base+String(max+1).padStart(4,'0')}
 const clampEx=n=>Math.min(45,Math.max(15,Math.round(Number(n)||30)));
+const gcode=()=>Math.random().toString(36).slice(2,8).toUpperCase();
+
+/* ---------- modelo: compra con lineas ---------- */
+const lineCode=(p,it)=>p.code+'-'+it.n;
+const exCodeOf=(p,it)=>p.code+'-'+it.n+'C';
+const giftPending=it=>!!(it.gift&&!it.gift.holderId);
+const giftTaken=it=>!!(it.gift&&it.gift.holderId);
+const itemStatus=it=>{const d=daysLeft(it.end);return d<0?['no','Vencida']:d<=30?['soon',d===0?'Vence hoy':`Vence en ${d} d`]:['ok','Vigente']};
+const exAlive=it=>!!it.exOn&&!it.exUsed&&daysLeft(it.exEnd)>=0;
+const exInfo=it=>!it.exOn?'Sin ticket de cambio':it.exUsed?`Cambio usado el ${fmt(it.exUsed)}`:daysLeft(it.exEnd)>=0?`Cambio hasta el ${fmt(it.exEnd)}`:`Cambio venció el ${fmt(it.exEnd)}`;
+const monthsFor=(m,desc)=>{const k=plain(desc).toLowerCase();const r=(m.rules||[]).find(x=>x.kw&&k.includes(plain(x.kw).toLowerCase()));return r?r.months:6};
+function buildItem(m,d,saleDate,n){
+  const it={id:uid(),n,kind:d.kind||'Producto',desc:d.desc||'',brand:d.brand||'',serial:d.serial||'',amount:String(d.amount||''),
+    months:Number(d.months)||12,gift:null,claim:null,exUsed:null,exchanged:null};
+  it.end=addMonths(saleDate,it.months);
+  const ed=d.exDays===''||d.exDays===null||d.exDays===undefined?(it.kind==='Servicio'?0:m.exDays):Number(d.exDays);
+  it.exOn=ed>0;
+  if(it.exOn){it.exDays=clampEx(ed);it.exEnd=addDays(saleDate,it.exDays)}
+  return it}
+function buildPurchase(m,d,lines,issued){
+  const p={id:uid(),merchantId:m.id,bName:m.name,bRut:m.rut,bContact:m.contact,
+    covers:d.covers??m.covers,excludes:d.excludes??m.excludes,legal:d.legal??m.legal,exConds:d.exConds??m.exConds,
+    cName:d.cName||'',cRut:d.cRut||'',cEmail:d.cEmail||'',cPhone:d.cPhone||'',doc:d.doc||'',
+    saleDate:d.saleDate||today(),issued:issued||today(),claimCode:null,source:null};
+  p.code=nextCode(m,p.issued.slice(0,4));
+  p.items=lines.map((x,i)=>buildItem(m,x,p.saleDate,i+1));
+  return p}
+const totalOf=p=>p.items.reduce((s,it)=>s+(Number(String(it.amount).replace(/[^\d]/g,''))||0),0);
+const matches=(p,c)=>(c.rut&&p.cRut&&normRut(p.cRut)===normRut(c.rut))||(c.email&&p.cEmail&&normEmail(p.cEmail)===normEmail(c.email));
+const customerFor=p=>S.customers.find(c=>matches(p,c));
+const findItem=(pid,iid)=>{const p=S.purchases.find(x=>x.id===pid);return[p,p&&p.items.find(x=>x.id===iid)]};
+
 const CONNS=[['bsale','Bsale','Punto de venta y boleta electrónica'],['woo','WooCommerce','Tienda online'],['shopify','Shopify','Tienda online'],['jumpseller','Jumpseller','Tienda online'],['api','API propia','Sistema a medida']];
-const CATALOG={m1:[['Lavadora carga frontal 9 kg','LG F4WV',389990],['Refrigerador No Frost 320 L','Samsung RT32',429990],['Reparación de microondas','',35000],['Televisor LED 55 pulgadas','TCL 55P',329990]],m2:[['Bicicleta urbana aro 28','Oxford Mercurio',299990],['Mantención completa bicicleta','',45000],['Casco de ciclismo','Giro Register',39990]],m3:[['Lentes ópticos monofocales','Vogue VO5286',129900],['Lentes de sol polarizados','Ray-Ban RB2140',149900]],m4:[['Sofá 3 cuerpos','Modelo Lican',899000],['Mesa de comedor roble 6 personas','Modelo Pucón',649000],['Colchón 2 plazas','Rosen Ortopédico',459990]]};
+const CATALOG={m1:[['Lavadora carga frontal 9 kg','LG F4WV',389990],['Refrigerador No Frost 320 L','Samsung RT32',429990],['Reparación de microondas','',35000],['Televisor LED 55 pulgadas','TCL 55P',329990],['Microondas 25 L','Oster MW25',89990],['Hervidor eléctrico 1,7 L','Oster BVST',24990]],m2:[['Bicicleta urbana aro 28','Oxford Mercurio',299990],['Mantención completa bicicleta','',45000],['Casco de ciclismo','Giro Register',39990],['Luces delantera y trasera','Cateye AMPP',29990]],m3:[['Lentes ópticos monofocales','Vogue VO5286',129900],['Lentes de sol polarizados','Ray-Ban RB2140',149900],['Estuche rígido y paño','',9900]],m4:[['Sofá 3 cuerpos','Modelo Lican',899000],['Mesa de comedor roble 6 personas','Modelo Pucón',649000],['Colchón 2 plazas','Rosen Ortopédico',459990],['Velador roble','Modelo Lican',119000]]};
 const GEN=[['Producto de prueba','',49990],['Servicio técnico','',30000]];
 const PEOPLE=[{cName:'Camila Rojas',cRut:'15.234.567-4',cEmail:'camila.rojas@gmail.com',cPhone:'+56 9 8765 4321'},{cName:'Pedro Soto',cRut:'12.345.678-5',cEmail:'psoto@correo.cl',cPhone:''},{cName:'Valentina Muñoz',cRut:'',cEmail:'vale.munoz@gmail.com',cPhone:''},null,null];
-const DEF_RULES={m1:[['lavadora',12],['refrigerador',12],['televisor',12],['reparación',3]],m2:[['bicicleta',12],['mantención',3],['casco',6]],m3:[['lentes',6]],m4:[['sofá',24],['mesa',24],['colchón',36]]};
+const DEF_RULES={m1:[['lavadora',12],['refrigerador',12],['televisor',12],['microondas',12],['hervidor',6],['reparación',3]],m2:[['bicicleta',12],['mantención',3],['casco',6],['luces',6]],m3:[['lentes',6],['estuche',3]],m4:[['sofá',24],['mesa',24],['colchón',36],['velador',24]]};
 function ensure(m){m.integrations=m.integrations||{};m.rules=m.rules||(DEF_RULES[m.id]||[]).map(([kw,months])=>({id:uid(),kw,months}));m.feed=m.feed||[];m.docSeq=m.docSeq||4600;m.exDays=m.exDays||({m1:30,m2:15,m3:30,m4:45})[m.id]||30;m.exConds=m.exConds||'Producto sin uso, con etiquetas, empaque y accesorios originales, presentando este ticket. Se cambia por otro producto o se entrega nota de crédito.'}
 function seed(){
   const t=today();
@@ -306,65 +358,109 @@ function seed(){
     {id:'m3',name:'Óptica Visión Clara',rut:'78.987.654-1',contact:'Av. Irarrázaval 2450 · +56 2 2345 6789',prefix:'OPT',covers:'Defectos de fabricación del marco y desprendimiento del tratamiento antirreflejo.',excludes:'Rayas, quebraduras por golpes o caídas, cambio de receta.',legal:true},
     {id:'m4',name:'Mueblería Roble Nativo',rut:'76.555.444-6',contact:'ventas@roblenativo.cl · +56 9 3456 7890',prefix:'MUE',covers:'Estructura, uniones y mecanismos del mueble ante defectos de fabricación.',excludes:'Manchas, roturas de tapiz por mascotas, exposición directa al sol o humedad.',legal:true}];
   const C={cName:'Camila Rojas',cRut:'15.234.567-4',cEmail:'camila.rojas@gmail.com',cPhone:'+56 9 8765 4321'};
-  const T=[
-    ['m1',{...C,kind:'Producto',desc:'Refrigerador No Frost 320 L',brand:'Samsung RT32',serial:'SN-0X93K2',doc:'Boleta 004512',amount:'429990',saleDate:addMonths(t,-8),months:12}],
-    ['m2',{...C,kind:'Servicio',desc:'Mantención completa bicicleta de ruta',brand:'Trek Domane AL 2',serial:'',doc:'Boleta 1187',amount:'45000',saleDate:addDays(t,-80),months:3}],
-    ['m3',{...C,kind:'Producto',desc:'Lentes ópticos multifocales con antirreflejo',brand:'Ray-Ban RB5154',serial:'',doc:'Boleta 22031',amount:'189900',saleDate:addMonths(t,-10),months:6}],
-    ['m4',{...C,cRut:'',cPhone:'',kind:'Producto',desc:'Sofá 3 cuerpos en roble y lino',brand:'Modelo Lican',serial:'',doc:'Factura 3390',amount:'899000',saleDate:addMonths(t,-11),months:24}],
-    ['m1',{cName:'Pedro Soto',cRut:'12.345.678-5',cEmail:'psoto@correo.cl',cPhone:'',kind:'Servicio',desc:'Reparación lavadora carga frontal',brand:'LG F4WV',serial:'LG-77812',doc:'Boleta 004498',amount:'65000',saleDate:addDays(t,-20),months:3}]];
-  S={merchants:ms,tickets:[],customers:[],session:{merchantId:'m1',customerId:null},mode:'merchant'};
-  ms.forEach(ensure);T.forEach(([mid,d],i)=>{const r=build(ms.find(x=>x.id===mid),d,d.saleDate);r.id='seed'+i;r.claim=null;S.tickets.push(r)});
-  S.merchants.forEach(ensure);persist();
-}
+  const P=[
+    ['m1',{...C,doc:'Boleta 004512',saleDate:addDays(t,-12)},[
+      {kind:'Producto',desc:'Refrigerador No Frost 320 L',brand:'Samsung RT32',serial:'SN-0X93K2',amount:'429990',months:12,exDays:30},
+      {kind:'Producto',desc:'Microondas 25 L',brand:'Oster MW25',serial:'SN-44A1P0',amount:'89990',months:12,exDays:30},
+      {kind:'Producto',desc:'Hervidor eléctrico 1,7 L',brand:'Oster BVST',serial:'',amount:'24990',months:6,exDays:30},
+      {kind:'Servicio',desc:'Instalación y puesta en marcha',brand:'',serial:'',amount:'25000',months:3,exDays:0}]],
+    ['m4',{...C,cRut:'',cPhone:'',doc:'Factura 3390',saleDate:addMonths(t,-11)},[
+      {kind:'Producto',desc:'Sofá 3 cuerpos en roble y lino',brand:'Modelo Lican',serial:'',amount:'899000',months:24,exDays:45},
+      {kind:'Producto',desc:'Velador roble',brand:'Modelo Lican',serial:'',amount:'119000',months:24,exDays:45}]],
+    ['m3',{...C,doc:'Boleta 22031',saleDate:addMonths(t,-10)},[
+      {kind:'Producto',desc:'Lentes ópticos multifocales con antirreflejo',brand:'Ray-Ban RB5154',serial:'',amount:'189900',months:6,exDays:30}]],
+    ['m2',{...C,doc:'Boleta 1187',saleDate:addDays(t,-80)},[
+      {kind:'Servicio',desc:'Mantención completa bicicleta de ruta',brand:'Trek Domane AL 2',serial:'',amount:'45000',months:3,exDays:0}]],
+    ['m1',{cName:'Pedro Soto',cRut:'12.345.678-5',cEmail:'psoto@correo.cl',cPhone:'',doc:'Boleta 004498',saleDate:addDays(t,-20)},[
+      {kind:'Servicio',desc:'Reparación lavadora carga frontal',brand:'LG F4WV',serial:'LG-77812',amount:'65000',months:3,exDays:0}]]];
+  S={merchants:ms,purchases:[],customers:[],session:{merchantId:'m1',customerId:null},mode:'merchant'};
+  ms.forEach(ensure);
+  P.forEach(([mid,d,lines],i)=>{const p=buildPurchase(ms.find(x=>x.id===mid),d,lines,d.saleDate);p.id='seed'+i;S.purchases.push(p)});
+  persist()}
 if(!S)seed();else S.merchants.forEach(ensure);
 
-/* ---------- ticket SVG ---------- */
+/* ---------- tickets en SVG ---------- */
 function wrap(t,n){const out=[];let line='';for(const w of String(t||'').split(/\s+/)){if(!w)continue;if((line+' '+w).trim().length>n){if(line)out.push(line);line=w}else line=(line+' '+w).trim()}if(line)out.push(line);return out}
-const cut=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s};
+const cut=(s,n)=>{s=String(s??'');return s.length>n?s.slice(0,n-1)+'…':s};
 function qrPath(text,x,y,size){if(typeof qrcode!=='function')return '';const q=qrcode(0,'M');q.addData(plain(text));q.make();const n=q.getModuleCount(),c=size/n;let d='';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))d+=`M${(x+k*c).toFixed(2)} ${(y+r*c).toFixed(2)}h${c.toFixed(2)}v${c.toFixed(2)}h-${c.toFixed(2)}z`;return `<path d="${d}" fill="#16192b"/>`}
-function ticketSVG(r,state,tk){
-  const ex=tk==='cam',W=600,P=36,FF='Archivo, Arial, Helvetica, sans-serif',MONO='Menlo, Consolas, monospace';let y;const o=[];
-  const CO=ex?'#0E8F76':'#2340d8',SOFT=ex?'#DCF4EE':'#d4dbff',BOX=ex?'#E6F7F3':'#eef1fc',BOXL=ex?'#0E8F76':'#4b5bb5',BOXT=ex?'#0B5F50':'#2b3070',code=ex?r.exCode:r.code;
+const FF='Archivo, Arial, Helvetica, sans-serif',MONO='Menlo, Consolas, monospace';
+function frame(W,H,py,CO,label,body){const mid='m'+Math.random().toString(36).slice(2,8);
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}"><defs><mask id="${mid}"><rect width="${W}" height="${H}" rx="16" fill="#fff"/><circle cx="0" cy="${py}" r="15" fill="#000"/><circle cx="${W}" cy="${py}" r="15" fill="#000"/></mask></defs><g mask="url(#${mid})"><rect width="${W}" height="${H}" fill="#fff"/><rect width="${W}" height="128" fill="${CO}"/></g>${body}</svg>`}
+function purchaseSVG(p,draft){
+  const W=600,P=36,CO='#2340d8',SOFT='#d4dbff';const o=[];let y;
   const T=(x,yy,s,t,{w=400,c='#16192b',a='start',f=FF}={})=>o.push(`<text x="${x}" y="${yy}" font-family="${f}" font-size="${s}" font-weight="${w}" fill="${c}" text-anchor="${a}">${esc(t)}</text>`);
   const L=t=>T(P,y,11.5,t,{c:'#6b7089',w:600});
-  T(P,54,26,cut(r.bName||'Tu comercio',32),{w:800,c:'#fff'});
-  T(P,80,13,r.bRut?'RUT '+r.bRut:'',{c:SOFT});
-  T(P,100,13,cut(r.bContact,70),{c:SOFT});
-  T(W-P,54,14,ex?'Ticket de cambio':'Ticket de garantía',{c:'#fff',a:'end',w:600});
-  T(W-P,76,13,ex?'Paso 1 de 2 · luego la garantía':(r.exOn?'Paso 2 de 2 · ':'')+r.kind,{c:SOFT,a:'end'});
-  y=170;L('N° de ticket');T(W-P,y,11.5,'Emitido',{c:'#6b7089',a:'end',w:600});
-  y+=28;T(P,y,24,code,{w:800,f:MONO});T(W-P,y,16,fmt(r.issued),{a:'end',w:600});
+  T(P,54,26,cut(p.bName||'Tu comercio',32),{w:800,c:'#fff'});
+  T(P,80,13,p.bRut?'RUT '+p.bRut:'',{c:SOFT});
+  T(P,100,13,cut(p.bContact,70),{c:SOFT});
+  T(W-P,54,14,'Ticket de compra',{c:'#fff',a:'end',w:600});
+  T(W-P,76,13,p.items.length+(p.items.length===1?' producto':' productos'),{c:SOFT,a:'end'});
+  y=170;L('N° de compra');T(W-P,y,11.5,'Emitido',{c:'#6b7089',a:'end',w:600});
+  y+=28;T(P,y,24,p.code,{w:800,f:MONO});T(W-P,y,16,fmt(p.issued),{a:'end',w:600});
   y+=24;o.push(`<line x1="${P}" x2="${W-P}" y1="${y}" y2="${y}" stroke="#e3e6f0"/>`);
-  y+=30;L('Cliente');y+=22;T(P,y,17,cut(r.cName||'Nombre del cliente',46),{w:600});
-  const cl=[r.cRut&&'RUT '+r.cRut,r.cEmail,r.cPhone].filter(Boolean).join(' · ');if(cl){y+=20;T(P,y,13,cut(cl,76),{c:'#4a4f66'})}
-  y+=32;L(r.kind==='Servicio'?'Servicio':'Producto');
-  for(const ln of wrap(r.desc||'Descripción',48).slice(0,2)){y+=22;T(P,y,17,ln,{w:600})}
-  const cells=[['Marca / modelo',r.brand],['N° de serie',r.serial],['Documento',r.doc],['Monto',clp(r.amount)]].filter(c=>c[1]);
+  y+=30;L('Cliente');y+=22;T(P,y,17,cut(p.cName||'Nombre del cliente',46),{w:600});
+  const cl=[p.cRut&&'RUT '+p.cRut,p.cEmail,p.cPhone].filter(Boolean).join(' · ');if(cl){y+=20;T(P,y,13,cut(cl,76),{c:'#4a4f66'})}
+  const dd=[p.doc,'Venta del '+fmt(p.saleDate)].filter(Boolean).join(' · ');y+=20;T(P,y,13,cut(dd,76),{c:'#4a4f66'});
+  y+=34;L('Detalle de la compra');
+  y+=20;T(P+22,y,10.5,'PRODUCTO',{c:'#6b7089',w:700});T(W-P-104,y,10.5,'CAMBIO',{c:'#6b7089',w:700,a:'end'});T(W-P,y,10.5,'GARANTÍA',{c:'#6b7089',w:700,a:'end'});
+  y+=8;o.push(`<line x1="${P}" x2="${W-P}" y1="${y}" y2="${y}" stroke="#e3e6f0"/>`);
+  for(const it of p.items){
+    y+=24;T(P,y,14,String(it.n),{w:800,c:CO});
+    T(P+22,y,14,cut(it.desc||'Producto',38),{w:600});
+    T(W-P-104,y,12.5,it.exOn?fmt(it.exEnd):'—',{a:'end',c:it.exOn?'#0B5F50':'#8a8fa6',w:600});
+    T(W-P,y,12.5,fmt(it.end),{a:'end',w:600});
+    y+=17;const sub=[lineCode(p,it),it.brand,it.serial&&'N° '+it.serial,clp(it.amount)].filter(Boolean).join(' · ');
+    T(P+22,y,11,cut(sub,62),{c:'#6b7089'});
+    T(W-P-104,y,10.5,it.exOn?it.exDays+' días':'sin cambio',{a:'end',c:'#6b7089'});
+    T(W-P,y,10.5,mlabel(it.months),{a:'end',c:'#6b7089'});
+    y+=9;o.push(`<line x1="${P}" x2="${W-P}" y1="${y}" y2="${y}" stroke="#f0f2f8"/>`)}
+  y+=26;const bx=y;o.push(`<rect x="${P}" y="${bx}" width="${W-2*P}" height="74" rx="12" fill="#eef1fc"/>`);
+  T(P+20,bx+26,11.5,'Total de la compra',{c:'#4b5bb5',w:600});T(P+20,bx+58,26,clp(totalOf(p))||'—',{w:800,c:CO});
+  const st=draft?'Borrador':'Vigente',sc=draft?'#8a8fa6':'#F35853',dash=draft?' stroke-dasharray="6 5"':'';
+  o.push(`<g transform="translate(${W-P-86},${bx+40}) rotate(-9)" opacity=".9"><rect x="-66" y="-21" width="132" height="42" rx="7" fill="none" stroke="${sc}" stroke-width="3"${dash}/><text y="7" text-anchor="middle" font-family="${FF}" font-size="19" font-weight="800" fill="${sc}">${esc(st.toUpperCase())}</text></g>`);
+  y=bx+74;
+  const block=(lab,txt)=>{if(!txt)return;y+=28;L(lab);for(const ln of wrap(txt,80).slice(0,4)){y+=18;T(P,y,12.5,ln,{c:'#33374d'})}};
+  block('Qué cubre la garantía',p.covers);block('Exclusiones',p.excludes);block('Condiciones de cambio',p.exConds);
+  y+=14;for(const ln of wrap('Cada producto se cambia por separado: presenta el número de línea que quieres cambiar. Puedes regalar un producto de esta compra desde tu cuenta y quien lo reciba podrá cambiarlo a su nombre.',94)){y+=15;T(P,y,10.5,ln,{c:'#6b7089'})}
+  if(p.legal){y+=12;for(const ln of wrap('Estas garantías son adicionales y no reemplazan la garantía legal de 6 meses establecida en la Ley 19.496 sobre Protección de los Derechos de los Consumidores.',94)){y+=15;T(P,y,10.5,ln,{c:'#6b7089'})}}
+  y+=32;const py=y;o.push(`<line x1="22" x2="${W-22}" y1="${py}" y2="${py}" stroke="#c4c9db" stroke-width="2" stroke-dasharray="7 7"/>`);
+  const q=118,qy=py+26;o.push(qrPath(`COMPRA ${p.code} | ${p.bName} | Cliente: ${p.cName} ${p.cRut||''} | ${p.items.length} productos | Doc: ${p.doc||'-'} | ${fmt(p.saleDate)}`,P,qy,q));
+  const tx=P+q+24;T(tx,qy+22,15,'Presenta este ticket para',{w:600});T(tx,qy+42,15,'cambiar o usar la garantía.',{w:600});
+  T(tx,qy+72,13,p.code,{f:MONO,w:600,c:CO});
+  const unc=p.claimCode&&!p.cEmail&&!p.cRut;
+  T(tx,qy+92,11.5,unc?'Guárdalo en tu cuenta con el código '+p.claimCode:cut(p.bContact,52),{c:unc?'#F35853':'#6b7089',w:unc?600:400});
+  const H=qy+q+30;
+  return{W,H,svg:frame(W,H,py,CO,'Ticket de compra '+p.code,o.join(''))}}
+function giftSVG(p,it){
+  const W=600,P=36,CO='#0E8F76',SOFT='#DCF4EE';const o=[];let y;const g=it.gift||{};
+  const T=(x,yy,s,t,{w=400,c='#16192b',a='start',f=FF}={})=>o.push(`<text x="${x}" y="${yy}" font-family="${f}" font-size="${s}" font-weight="${w}" fill="${c}" text-anchor="${a}">${esc(t)}</text>`);
+  const L=t=>T(P,y,11.5,t,{c:'#6b7089',w:600});
+  T(P,54,26,cut(p.bName||'Tu comercio',32),{w:800,c:'#fff'});
+  T(P,80,13,cut(p.bContact,70),{c:SOFT});
+  T(W-P,54,14,'Ticket de regalo',{c:'#fff',a:'end',w:600});
+  T(W-P,76,13,'Cambio y garantía a tu nombre',{c:SOFT,a:'end'});
+  y=170;L('Código para activarlo');y+=30;T(P,y,28,g.code||'——————',{w:800,f:MONO,c:CO});
+  y+=26;o.push(`<line x1="${P}" x2="${W-P}" y1="${y}" y2="${y}" stroke="#e3e6f0"/>`);
+  y+=30;L(it.kind==='Servicio'?'Servicio':'Producto');
+  for(const ln of wrap(it.desc||'Producto',46).slice(0,2)){y+=22;T(P,y,17,ln,{w:600})}
+  const cells=[['Marca / modelo',it.brand],['N° de serie',it.serial],['N° de línea',lineCode(p,it)],['De parte de',(p.cName||'').split(' ')[0]]].filter(c=>c[1]);
   cells.forEach((c,i)=>{const cx=P+(i%2)*((W-2*P)/2),cy=y+30+Math.floor(i/2)*42;T(cx,cy,11.5,c[0],{c:'#6b7089',w:600});T(cx,cy+18,14,cut(c[1],32),{w:500})});
   y+=cells.length?30+Math.ceil(cells.length/2)*42:16;
-  const bx=y;o.push(`<rect x="${P}" y="${bx}" width="${W-2*P}" height="96" rx="12" fill="${BOX}"/>`);
-  T(P+20,bx+30,11.5,ex?'Plazo para cambio':'Cobertura',{c:BOXL,w:600});T(P+20,bx+64,32,ex?r.exDays+' días':mlabel(r.months),{w:800,c:CO});
-  T(P+20,bx+84,13,'Del '+fmt(r.saleDate)+' al '+fmt(ex?r.exEnd:r.end),{c:BOXT,w:500});
-  const sc=state==='Vigente'?'#F35853':'#8a8fa6',dash=state==='Borrador'?' stroke-dasharray="6 5"':'';
-  o.push(`<g transform="translate(${W-P-92},${bx+50}) rotate(-9)" opacity=".9"><rect x="-70" y="-23" width="140" height="46" rx="7" fill="none" stroke="${sc}" stroke-width="3"${dash}/><text y="8" text-anchor="middle" font-family="${FF}" font-size="22" font-weight="800" fill="${sc}">${esc(state.toUpperCase())}</text></g>`);
+  const bx=y;o.push(`<rect x="${P}" y="${bx}" width="${W-2*P}" height="96" rx="12" fill="#E6F7F3"/>`);
+  if(it.exOn){T(P+20,bx+30,11.5,'Plazo para cambiarlo',{c:'#0E8F76',w:600});T(P+20,bx+64,30,it.exDays+' días',{w:800,c:CO});T(P+20,bx+84,13,'Hasta el '+fmt(it.exEnd),{c:'#0B5F50',w:500})}
+  else{T(P+20,bx+30,11.5,'Cambio',{c:'#0E8F76',w:600});T(P+20,bx+64,22,'Sin ticket de cambio',{w:800,c:CO})}
+  T(W-P-20,bx+30,11.5,'Garantía',{c:'#0E8F76',w:600,a:'end'});T(W-P-20,bx+64,24,mlabel(it.months),{w:800,c:CO,a:'end'});T(W-P-20,bx+84,13,'Hasta el '+fmt(it.end),{c:'#0B5F50',w:500,a:'end'});
   y=bx+96;
-  const block=(lab,txt)=>{if(!txt)return;y+=30;L(lab);for(const ln of wrap(txt,80).slice(0,5)){y+=19;T(P,y,13,ln,{c:'#33374d'})}};
-  if(ex){block('Condiciones de cambio',r.exConds);y+=12;for(const ln of wrap(`La garantía de este producto (${mlabel(r.months)}) se emite aparte con el ticket ${r.code}.`,92)){y+=16;T(P,y,11,ln,{c:'#6b7089'})}}
-  else{block('Qué cubre',r.covers);block('Exclusiones',r.excludes);
-  if(r.legal){y+=12;for(const ln of wrap('Esta garantía es adicional y no reemplaza la garantía legal de 6 meses establecida en la Ley 19.496 sobre Protección de los Derechos de los Consumidores.',92)){y+=16;T(P,y,11,ln,{c:'#6b7089'})}}}
-  y+=34;const py=y;o.push(`<line x1="22" x2="${W-22}" y1="${py}" y2="${py}" stroke="#c4c9db" stroke-width="2" stroke-dasharray="7 7"/>`);
-  const q=118,qy=py+26;o.push(qrPath(`${ex?'CAMBIO':'GARANTIA'} ${code} | ${r.bName} | Cliente: ${r.cName} ${r.cRut||''} | ${r.desc} | Doc: ${r.doc||'-'} | ${fmt(r.saleDate)} a ${fmt(ex?r.exEnd:r.end)}`,P,qy,q));
-  const tx=P+q+24;T(tx,qy+22,15,'Presenta este ticket para',{w:600});T(tx,qy+42,15,ex?'cambiar tu producto.':'hacer efectiva tu garantía.',{w:600});
-  T(tx,qy+72,13,code,{f:MONO,w:600,c:CO});T(tx,qy+92,13,(ex?'Válido':'Válida')+' hasta el '+fmt(ex?r.exEnd:r.end),{c:'#4a4f66'});
-  const unc=r.claimCode&&!r.cEmail&&!r.cRut;
-  T(tx,qy+112,11.5,unc?'Guárdalo en tu cuenta con el código '+r.claimCode:cut(r.bContact,52),{c:unc?'#F35853':'#6b7089',w:unc?600:400});
-  const H=qy+q+30,mid='m'+esc(code);
-  return{W,H,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${ex?'Ticket de cambio':'Ticket de garantía'} ${esc(code)}"><defs><mask id="${mid}"><rect width="${W}" height="${H}" rx="16" fill="#fff"/><circle cx="0" cy="${py}" r="15" fill="#000"/><circle cx="${W}" cy="${py}" r="15" fill="#000"/></mask></defs><g mask="url(#${mid})"><rect width="${W}" height="${H}" fill="#fff"/><rect width="${W}" height="128" fill="${CO}"/></g>${o.join('')}</svg>`};
-}
-const exStateOf=t=>t.exUsed?'Usado':daysLeft(t.exEnd)>=0?'Vigente':'Vencido';
-const ticketsHTML=(r,st,xs)=>(r.exOn?ticketSVG(r,xs,'cam').svg:'')+ticketSVG(r,st).svg;
-const exInfo=t=>!t.exOn?'':t.exUsed?`Cambio realizado el ${fmt(t.exUsed)}`:daysLeft(t.exEnd)>=0?`Cambio hasta el ${fmt(t.exEnd)}`:`Cambio venció el ${fmt(t.exEnd)}`;
-const stateOf=t=>daysLeft(t.end)>=0?'Vigente':'Vencida';
+  y+=28;L('Cómo lo activas');
+  for(const ln of wrap('Entra a la app, crea tu cuenta y escribe este código en “Me regalaron un producto”. El cambio y la garantía quedan a tu nombre y los gestionas tú, sin pasar por quien te lo regaló.',84)){y+=18;T(P,y,12.5,ln,{c:'#33374d'})}
+  if(it.exOn&&p.exConds){y+=24;L('Condiciones de cambio');for(const ln of wrap(p.exConds,84).slice(0,4)){y+=18;T(P,y,12.5,ln,{c:'#33374d'})}}
+  y+=14;for(const ln of wrap('Este ticket no muestra el precio.',94)){y+=15;T(P,y,10.5,ln,{c:'#6b7089'})}
+  y+=32;const py=y;o.push(`<line x1="22" x2="${W-22}" y1="${py}" y2="${py}" stroke="#c4c9db" stroke-width="2" stroke-dasharray="7 7"/>`);
+  const q=118,qy=py+26;o.push(qrPath(`REGALO ${g.code||''} | ${p.bName} | ${it.desc} | Linea ${lineCode(p,it)} | Cambio hasta ${it.exOn?fmt(it.exEnd):'-'} | Garantia hasta ${fmt(it.end)}`,P,qy,q));
+  const tx=P+q+24;T(tx,qy+22,15,'Escanea o escribe el código',{w:600});T(tx,qy+42,15,'para activarlo a tu nombre.',{w:600});
+  T(tx,qy+72,13,g.code||'',{f:MONO,w:600,c:CO});T(tx,qy+92,11.5,cut(p.bContact,52),{c:'#6b7089'});
+  const H=qy+q+30;
+  return{W,H,svg:frame(W,H,py,CO,'Ticket de regalo '+(g.code||''),o.join(''))}}
 
 /* ---------- utilidades UI ---------- */
 let dl=null;
@@ -372,112 +468,152 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 const overlay=html=>{$('#overBody').innerHTML=html;$('#over').hidden=false};
 $('#overClose').addEventListener('click',()=>$('#over').hidden=true);
 $('#over').addEventListener('click',e=>{if(e.target.id==='over')$('#over').hidden=true});
-async function pngBlob(r,state,tk){const{svg,W,H}=ticketSVG(r,state,tk);const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.scale(2,2);x.drawImage(img,0,0,W,H);return new Promise(res=>c.toBlob(res,'image/png'))}
+async function pngBlob(spec){const{svg,W,H}=spec;const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.scale(2,2);x.drawImage(img,0,0,W,H);return new Promise(res=>c.toBlob(res,'image/png'))}
 async function save(name,data){if(!dl)return false;try{await dl.save({filename:name,data});return true}catch(e){return !!(e&&e.code==='declined')}}
-async function downloadPNG(r,st,xs){try{const parts=[...(r.exOn?[['cam',xs,`cambio-${r.exCode}.png`]]:[]),['gar',st,`garantia-${r.code}.png`]];const blobs=[];for(const[k,ss,n] of parts)blobs.push([n,await pngBlob(r,ss,k)]);if(dl){let ok=true;for(const[n,b] of blobs){if(!await save(n,b)){ok=false;break}}if(ok)return}overlay(`<b>Imágenes de los tickets</b><p class="sub">Mantén presionada o haz clic derecho sobre cada imagen para guardarla.</p>${blobs.map(([n,b])=>`<img src="${URL.createObjectURL(b)}" alt="${esc(n)}">`).join('')}`)}catch(e){toast('No se pudo generar la imagen')}}
-const txt=r=>[r.bName,`Cliente: ${r.cName}`,`${r.kind}: ${r.desc}`,r.brand&&`Marca/modelo: ${r.brand}`,r.serial&&`N° de serie: ${r.serial}`,r.doc&&`Documento: ${r.doc}`,' ',...(r.exOn?[`*1. Ticket de cambio ${r.exCode}*`,`Plazo: ${r.exDays} días, del ${fmt(r.saleDate)} al ${fmt(r.exEnd)}`,r.exConds&&`Condiciones: ${r.exConds}`,' ']:[]),`*${r.exOn?'2. ':''}Ticket de garantía ${r.code}*`,`Cobertura: ${mlabel(r.months)}, del ${fmt(r.saleDate)} al ${fmt(r.end)}`,r.covers&&`Cubre: ${r.covers}`,r.excludes&&`No cubre: ${r.excludes}`,r.legal&&'No reemplaza la garantía legal de 6 meses (Ley 19.496).',' ',r.bContact].filter(Boolean).join('\n');
-async function copyText(r){const t=txt(r);try{await navigator.clipboard.writeText(t);toast('Texto copiado')}catch(e){overlay(`<b>Texto del ticket</b><p class="sub">Selecciónalo y cópialo.</p><textarea readonly>${esc(t)}</textarea>`)}}
-const matches=(t,c)=>(c.rut&&t.cRut&&normRut(t.cRut)===normRut(c.rut))||(c.email&&t.cEmail&&normEmail(t.cEmail)===normEmail(c.email));
-const customerFor=t=>S.customers.find(c=>matches(t,c));
+async function downloadPNGs(parts){try{const blobs=[];for(const[n,spec] of parts)blobs.push([n,await pngBlob(spec)]);
+  if(dl){let ok=true;for(const[n,b] of blobs){if(!await save(n,b)){ok=false;break}}if(ok)return}
+  overlay(`<b>Imágenes de los tickets</b><p class="sub">Mantén presionada o haz clic derecho sobre cada imagen para guardarla.</p>${blobs.map(([n,b])=>`<img src="${URL.createObjectURL(b)}" alt="${esc(n)}">`).join('')}`)}catch(e){toast('No se pudo generar la imagen')}}
+const purchaseText=p=>[p.bName,`Compra ${p.code}`,`Cliente: ${p.cName||'—'}`,p.doc&&`Documento: ${p.doc}`,`Fecha: ${fmt(p.saleDate)}`,' ',
+  ...p.items.map(it=>`*${it.n}. ${it.desc}* (${lineCode(p,it)})\n   ${it.exOn?`Cambio: ${it.exDays} días, hasta el ${fmt(it.exEnd)}`:'Sin ticket de cambio'}\n   Garantía: ${mlabel(it.months)}, hasta el ${fmt(it.end)}${it.amount?`\n   Monto: ${clp(it.amount)}`:''}`),
+  ' ',`Total: ${clp(totalOf(p))||'—'}`,' ','Cada producto se cambia por separado. Puedes regalar un producto de esta compra desde tu cuenta.',p.covers&&`Cubre: ${p.covers}`,p.excludes&&`No cubre: ${p.excludes}`,p.legal&&'No reemplaza la garantía legal de 6 meses (Ley 19.496).',' ',p.bContact].filter(Boolean).join('\n');
+const giftText=(p,it)=>[`${p.cName?p.cName.split(' ')[0]+' te regaló':'Te regalaron'} ${it.desc}`,`Comercio: ${p.bName}`,' ',`Código para activarlo: *${it.gift.code}*`,' ',
+  it.exOn?`Cambio: ${it.exDays} días, hasta el ${fmt(it.exEnd)}`:'Sin ticket de cambio',`Garantía: ${mlabel(it.months)}, hasta el ${fmt(it.end)}`,' ',
+  'Entra a la app, crea tu cuenta y escribe el código en "Me regalaron un producto". El cambio y la garantía quedan a tu nombre.',' ',p.bContact].filter(Boolean).join('\n');
+async function copyStr(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Texto copiado')}catch(e){overlay(`<b>Texto</b><p class="sub">Selecciónalo y cópialo.</p><textarea readonly>${esc(t)}</textarea>`)}}
 
 /* ---------- modo ---------- */
 function setMode(m){S.mode=m;persist();const isM=m==='merchant';
   $('#mM').setAttribute('aria-pressed',isM);$('#mC').setAttribute('aria-pressed',!isM);
   $('#mTabs').hidden=!isM;$('#cPad').hidden=isM;
-  $('#tagline').textContent=isM?'Emite garantías con número correlativo, vigencia y código QR. Si tu cliente tiene cuenta, el ticket le llega solo.':'Todas tus garantías en un solo lugar: detectamos los tickets que te emitieron los comercios con tu RUT o email.';
-  $('#v-client').hidden=isM;
-  if(isM)tab(S.tab||'emit');else{$('#v-emit').hidden=true;$('#v-hist').hidden=true;$('#v-int').hidden=true;renderClient()}}
-$('#mM').addEventListener('click',()=>setMode('merchant'));$('#mC').addEventListener('click',()=>setMode('client'));
+  $('#v-client').hidden=isM;$('#tagline').textContent=isM?'Emite una compra con todos sus productos: cada uno lleva su cambio y su garantía.':'Tus compras, tus cambios y tus garantías, de todos los comercios, en un solo lugar.';
+  for(const k of ['emit','hist','int'])$('#v-'+k).hidden=!isM||S.tab!==k;
+  if(isM)tab(S.tab||'emit');else renderClient()}
+$('#mM').addEventListener('click',()=>setMode('merchant'));
+$('#mC').addEventListener('click',()=>setMode('client'));
 function tab(h){S.tab=h;for(const k of ['emit','hist','int']){$('#v-'+k).hidden=k!==h;$('#t-'+k).setAttribute('aria-selected',k===h)}if(h==='emit')renderEmit();else if(h==='hist')renderHist();else renderInt()}
-$('#t-emit').addEventListener('click',()=>tab('emit'));$('#t-hist').addEventListener('click',()=>tab('hist'));$('#t-int').addEventListener('click',()=>tab('int'));
+for(const k of ['emit','hist','int'])$('#t-'+k).addEventListener('click',()=>tab(k));
 let resetArm=false;
-$('#reset').addEventListener('click',e=>{if(!resetArm){resetArm=true;e.target.textContent='¿Borrar todo y reiniciar?';setTimeout(()=>{resetArm=false;e.target.textContent='Reiniciar demo'},4000);return}try{localStorage.removeItem(KEY)}catch(err){}seed();resetArm=false;e.target.textContent='Reiniciar demo';loaded=null;pending=null;fillMerchant();setMode('merchant');toast('Demo reiniciada')});
+$('#reset').addEventListener('click',e=>{if(!resetArm){resetArm=true;e.target.textContent='¿Borrar todo y reiniciar?';setTimeout(()=>{resetArm=false;e.target.textContent='Reiniciar demo'},4000);return}try{localStorage.removeItem(KEY)}catch(err){}seed();resetArm=false;e.target.textContent='Reiniciar demo';cart=[];pending=null;fillMerchant();clearSale();setMode('merchant');toast('Demo reiniciada')});
 
-/* ---------- comercio ---------- */
+/* ---------- comercio: emitir ---------- */
 const MF={bName:'name',bRut:'rut',bContact:'contact',prefix:'prefix',covers:'covers',excludes:'excludes',legal:'legal',exDaysDef:'exDays',exConds:'exConds'};
-const SALE=['cName','cRut','cEmail','cPhone','desc','brand','serial','doc','amount'];
+const BUYER=['cName','cRut','cEmail','cPhone','doc'];
 const MONTHS=[1,3,6,12,24,36];
-let loaded=null;
+let cart=[];
 function fillMerchant(){const m=M();$('#mSel').innerHTML=S.merchants.map(x=>`<option value="${x.id}"${x.id===m.id?' selected':''}>${esc(x.name||'Sin nombre')}</option>`).join('');
-  for(const k in MF){const el=$('#'+k);if(el.type==='checkbox')el.checked=!!m[MF[k]];else el.value=m[MF[k]]??''}
-  $('#bizSum').textContent=m.name+' · prefijo '+m.prefix;}
-function clearSale(){for(const k of SALE)$('#'+k).value='';$('#saleDate').value=today();$('#months').value='12';$('#kind').value='Producto';$('#exOn').checked=true;$('#exDays').value=M().exDays;$('#err').textContent=''}
-function draft(){const m=M(),d={};for(const k of [...SALE,'kind','saleDate','months'])d[k]=$('#'+k).value.trim();d.cRut=d.cRut?fmtRut(d.cRut):'';d.exOn=$('#exOn').checked;d.exDays=$('#exDays').value;return build(m,d,today())}
-function current(){if(loaded){const t=S.tickets.find(x=>x.id===loaded);if(t)return[t,stateOf(t),exStateOf(t)]}return[draft(),'Borrador','Borrador']}
-function renderExChips(){const v=$('#exDays').value;$('#exChips').innerHTML=[15,30,45].map(x=>`<button type="button" data-ex="${x}" aria-pressed="${String(x)===v}">${x} días</button>`).join('');$('#exBox').hidden=!$('#exOn').checked}
-function renderChips(){const v=$('#months').value;$('#chips').innerHTML=MONTHS.map(x=>`<button type="button" data-m="${x}" aria-pressed="${String(x)===v}">${mlabel(x)}</button>`).join('')}
+  ensure(m);for(const[f,k] of Object.entries(MF)){const el=$('#'+f);if(el.type==='checkbox')el.checked=!!m[k];else el.value=m[k]??''}
+  $('#bizSum').textContent=m.name?`· ${m.name}`:'';
+  $('#cat').innerHTML=(CATALOG[m.id]||GEN).map(([d])=>`<option value="${esc(d)}">`).join('');
+  $('#months').innerHTML=MONTHS.map(x=>`<option value="${x}"${x===12?' selected':''}>${mlabel(x)}</option>`).join('')}
+$('#mSel').addEventListener('change',e=>{S.session.merchantId=e.target.value;cart=[];persist();fillMerchant();clearSale();renderEmit()});
+$('#mAdd').addEventListener('click',()=>{const id='m'+uid();S.merchants.push({id,name:'Nuevo comercio',rut:'',contact:'',prefix:'TKT',covers:'',excludes:'',legal:true});S.session.merchantId=id;cart=[];ensure(S.merchants[S.merchants.length-1]);persist();fillMerchant();clearSale();renderEmit();$('#bizBox').open=true;$('#bName').focus()});
+for(const[f,k] of Object.entries(MF))$('#'+f).addEventListener('input',e=>{const m=M();m[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(f==='bName')$('#bizSum').textContent=m.name?`· ${m.name}`:'';persist();renderEmit();if(f==='bName')fillMerchant()});
+function clearLineForm(){for(const k of ['desc','brand','serial','amount'])$('#'+k).value='';$('#kind').value='Producto';$('#months').value='12';$('#exDays').value=M().exDays;$('#lineErr').textContent='';monthsTouched=false}
+function clearSale(){cart=[];for(const k of BUYER)$('#'+k).value='';$('#saleDate').value=today();clearLineForm();$('#err').textContent=''}
+function buyerData(){const d={};for(const k of BUYER)d[k]=$('#'+k).value.trim();d.cRut=d.cRut?fmtRut(d.cRut):'';d.saleDate=$('#saleDate').value||today();return d}
+function draftPurchase(){const m=M(),d=buyerData();const lines=cart.length?cart:[{kind:'Producto',desc:'Producto de ejemplo',brand:'',serial:'',amount:'',months:12,exDays:m.exDays}];
+  const p=buildPurchase(m,d,lines,today());p.code=cart.length?p.code:(m.prefix||'TKT').toUpperCase()+'-'+today().slice(0,4)+'-0000';return p}
 function renderHint(){const c={rut:$('#cRut').value,email:$('#cEmail').value},h=$('#cHint');
   const hit=(normRut(c.rut).length>=7||emailOk(c.email))&&S.customers.find(x=>(c.rut&&normRut(x.rut)===normRut(c.rut))||(c.email&&normEmail(x.email)===normEmail(c.email)));
-  if(hit){h.className='hint ok';h.textContent=`${hit.name} ya tiene cuenta en la app: verá este ticket apenas lo emitas.`}
-  else{h.className='hint';h.textContent='Si el cliente crea su cuenta con este RUT o email, verá el ticket automáticamente.'}}
-function renderEmit(){const[r,st,xs]=current();$('#ticket').innerHTML=ticketsHTML(r,st,xs);renderChips();renderExChips();renderHint();
-  $('#note').textContent=loaded?`Ticket emitido el ${fmt(r.issued)}.${customerFor(r)?' El cliente lo ve en su cuenta.':''} Si editas el formulario se crea un ticket nuevo.`:(r.exOn?`Borrador: al emitir se generan dos tickets, primero el de cambio ${r.exCode} (${r.exDays} días) y luego la garantía ${r.code}.`:`Borrador: al emitirlo se guarda la garantía ${r.code}, sin ticket de cambio.`);
-  const n=S.tickets.filter(t=>t.merchantId===M().id),open=n.filter(t=>t.claim&&t.claim.status!=='Resuelta').length;
-  $('#hcount').textContent=n.length?`(${n.length}${open?` · ${open} solicitud${open>1?'es':''}`:''})`:''}
-$('#f').addEventListener('input',e=>{const id=e.target.id;
-  if(id==='kind')$('#exOn').checked=e.target.value==='Producto';
-  if(id in MF){const m=M();m[MF[id]]=e.target.type==='checkbox'?e.target.checked:(id==='prefix'?e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''):id==='exDaysDef'?clampEx(e.target.value):e.target.value);persist();if(id==='bName')$('#mSel').selectedOptions[0].textContent=m.name||'Sin nombre';$('#bizSum').textContent=m.name+' · prefijo '+m.prefix}
-  loaded=null;$('#err').textContent='';renderEmit()});
-$('#exChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#exDays').value=b.dataset.ex;loaded=null;renderEmit()});
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#months').value=b.dataset.m;loaded=null;renderEmit()});
-$('#mSel').addEventListener('change',e=>{S.session.merchantId=e.target.value;persist();loaded=null;fillMerchant();clearSale();tab(S.tab||'emit')});
-$('#mAdd').addEventListener('click',()=>{const m={integrations:{},rules:[],feed:[],docSeq:4600,id:uid(),name:'Nuevo comercio',rut:'',contact:'',prefix:'TKT',covers:'Defectos de fabricación o de ejecución del servicio en condiciones normales de uso.',excludes:'Mal uso, golpes, humedad o intervención de terceros.',legal:true,exDays:30};ensure(m);S.merchants.push(m);S.session.merchantId=m.id;persist();loaded=null;fillMerchant();clearSale();tab('emit');$('#bizBox').open=true;$('#bName').focus();$('#bName').select()});
-$('#emit').addEventListener('click',()=>{
-  if(loaded){toast('Este ticket ya está emitido');return}
-  const v=k=>$('#'+k).value.trim(),E=$('#err');
-  if(!v('cName')||!v('desc')){E.textContent='Falta el nombre del cliente o la descripción de la venta.';return}
-  if(!v('cRut')&&!v('cEmail')){E.textContent='Agrega el RUT o el email del cliente para que pueda ver el ticket en su cuenta.';return}
-  if(v('cRut')&&!rutOk(v('cRut'))){E.textContent='El RUT del cliente no es válido. Revisa el dígito verificador.';return}
-  if(v('cEmail')&&!emailOk(v('cEmail'))){E.textContent='El email del cliente no es válido.';return}
-  if($('#exOn').checked){const n=Number(v('exDays'));if(!(n>=15&&n<=45)){E.textContent='El plazo de cambio debe estar entre 15 y 45 días.';return}}
-  const r=draft();r.id=uid();r.claim=null;S.tickets.unshift(r);persist();loaded=r.id;renderEmit();
-  const c=customerFor(r),what=r.exOn?`Cambio ${r.exCode} y garantía ${r.code} emitidos`:`Garantía ${r.code} emitida`;toast(c?`${what}. Ya aparecen en la cuenta de ${c.name}.`:`${what} y guardados.`)});
-$('#new').addEventListener('click',()=>{loaded=null;clearSale();renderEmit();$('#cName').focus()});
-$('#png').addEventListener('click',()=>{const[r,st,xs]=current();downloadPNG(r,st,xs)});
-$('#copy').addEventListener('click',()=>copyText(current()[0]));
+  h.className='hint'+(hit?' ok':'');h.textContent=hit?`${hit.name} ya tiene cuenta: la compra le aparecerá al instante.`:'Con el RUT o el email, la compra aparece sola en la cuenta del cliente. Si no los tienes, se imprime un código para que la reclame.'}
+function renderLines(){const m=M();
+  $('#lines').innerHTML=cart.length?cart.map((l,i)=>`<div class="ln"><span class="n">${i+1}</span><span class="t">${esc(l.desc)}</span><button type="button" data-rm="${i}">Quitar</button><span class="meta">${esc(l.kind)}${l.brand?' · '+esc(l.brand):''}${l.serial?' · N° '+esc(l.serial):''}${l.amount?' · '+clp(l.amount):''} · garantía ${mlabel(l.months)} · ${Number(l.exDays)>0?'cambio '+clampEx(l.exDays)+' días':'sin cambio'}</span></div>`).join(''):'<p class="noLines">Aún no agregas productos. Agrega al menos uno para emitir la compra.</p>'}
+function renderEmit(){const p=draftPurchase();$('#ticket').innerHTML=purchaseSVG(p,!cart.length).svg;renderLines();renderHint();
+  $('#note').textContent=cart.length?`Un solo ticket para ${cart.length} producto${cart.length>1?'s':''}. Cada línea se cambia por separado y se puede regalar.`:'Vista previa. Agrega productos y aparecerán como líneas de esta compra.'}
+$('#f').addEventListener('input',e=>{if(BUYER.includes(e.target.id)||e.target.id==='saleDate')renderEmit()});
+$('#lines').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;cart.splice(Number(b.dataset.rm),1);renderEmit()});
+let monthsTouched=false;
+$('#months').addEventListener('change',()=>{monthsTouched=true});
+$('#desc').addEventListener('input',()=>{const m=M(),d=$('#desc').value.trim();if(!d)return;
+  const hit=(CATALOG[m.id]||GEN).find(([x])=>x===d);
+  if(hit){if(!$('#brand').value.trim())$('#brand').value=hit[1]||'';if(!$('#amount').value.trim())$('#amount').value=String(hit[2]||'')}
+  if(/reparaci|mantenci|servicio|instalaci/i.test(d)){$('#kind').value='Servicio';$('#exDays').value='0'}
+  if(!monthsTouched)$('#months').value=String(monthsFor(m,d))});
+$('#kind').addEventListener('change',()=>{if($('#kind').value==='Servicio')$('#exDays').value='0';else if($('#exDays').value==='0')$('#exDays').value=M().exDays});
+$('#addLine').addEventListener('click',()=>{const desc=$('#desc').value.trim();
+  if(desc.length<3){$('#lineErr').textContent='Escribe la descripción del producto o servicio.';$('#desc').focus();return}
+  if(cart.length>=20){$('#lineErr').textContent='Máximo 20 productos por compra en la demo.';return}
+  cart.push({kind:$('#kind').value,desc,brand:$('#brand').value.trim(),serial:$('#serial').value.trim(),amount:$('#amount').value.trim(),months:Number($('#months').value)||12,exDays:$('#exDays').value===''?M().exDays:Number($('#exDays').value)});
+  clearLineForm();renderEmit();$('#desc').focus();toast('Producto agregado a la compra')});
+$('#emit').addEventListener('click',()=>{const m=M(),E=$('#err');E.textContent='';
+  if(!cart.length){E.textContent='Agrega al menos un producto a la compra.';return}
+  const d=buyerData();
+  if(d.cRut&&!rutOk(d.cRut)){E.textContent='El RUT del cliente no es válido.';return}
+  if(d.cEmail&&!emailOk(d.cEmail)){E.textContent='El email del cliente no es válido.';return}
+  const p=buildPurchase(m,d,cart,today());
+  if(!p.cRut&&!p.cEmail)p.claimCode=gcode();
+  S.purchases.unshift(p);persist();
+  const c=customerFor(p);cart=[];for(const k of BUYER)$('#'+k).value='';clearLineForm();renderEmit();
+  toast(`Compra ${p.code} emitida con ${p.items.length} producto${p.items.length>1?'s':''}`);
+  if(p.claimCode)toast(`Sin cliente: código ${p.claimCode} para reclamarla`);else if(c)toast(`Agregada a la billetera de ${c.name}`)});
+$('#new').addEventListener('click',()=>{clearSale();renderEmit();$('#desc').focus()});
+$('#png').addEventListener('click',()=>{const p=draftPurchase();downloadPNGs([[`compra-${p.code}.png`,purchaseSVG(p,!cart.length)]])});
+$('#copy').addEventListener('click',()=>copyStr(purchaseText(draftPurchase())));
 
-let confirmId=null;
+/* ---------- comercio: historial ---------- */
+let q='',confirmId=null;
 function renderHist(){
-  const mine=S.tickets.filter(t=>t.merchantId===M().id),q=$('#q').value.toLowerCase().trim();
-  const act=mine.filter(t=>daysLeft(t.end)>=0),open=mine.filter(t=>t.claim&&t.claim.status!=='Resuelta'),withAcc=mine.filter(t=>customerFor(t));
-  $('#stats').innerHTML=[[mine.length,'Tickets emitidos'],[act.length,'Garantías vigentes'],[open.length,'Solicitudes abiertas'],[mine.filter(t=>t.exOn&&!t.exUsed&&daysLeft(t.exEnd)>=0).length,'Cambios vigentes'],[withAcc.length,'Clientes con cuenta']].map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
-  const rows=mine.filter(t=>!q||[t.code,t.exCode,t.cName,t.cRut,t.cEmail,t.desc,t.serial,t.doc].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.claim&&b.claim.status!=='Resuelta')-(a.claim&&a.claim.status!=='Resuelta')||b.issued.localeCompare(a.issued));
-  if(!rows.length){$('#list').innerHTML=`<li class="empty" style="display:block">${mine.length?'Ningún ticket coincide con la búsqueda.':'Este comercio aún no emite tickets.'}</li>`;return}
-  $('#list').innerHTML=rows.map(t=>{const[cls,lab]=status(t),acc=customerFor(t),c=t.claim;
-    return `<li><div><div class="code">${esc(t.code)}</div><div class="sub">Emitido ${fmt(t.issued)}</div></div><div><div>${esc(t.cName)}${acc?' <span class="badge ok" style="font-size:12px">Con cuenta</span>':''}${t.claimCode&&!t.cRut&&!t.cEmail?` <span class="badge soon" style="font-size:12px">Por reclamar · ${esc(t.claimCode)}</span>`:''}</div><div class="sub">${esc(t.desc)}${t.serial?' · '+esc(t.serial):''} · hasta ${fmt(t.end)}${t.source?' · vía '+esc(t.source):''}</div>${t.exOn?`<div class="sub">${esc(t.exCode)} · ${exInfo(t)}</div>`:''}</div><span class="badge ${cls}">${lab}</span><div class="li-act"><button data-open="${t.id}">Abrir</button>${t.exOn&&!t.exUsed&&daysLeft(t.exEnd)>=0?`<button data-exuse="${t.id}">Registrar cambio</button>`:''}<button class="danger" data-del="${t.id}">${confirmId===t.id?'¿Eliminar?':'Eliminar'}</button></div>${c?`<div class="claim${c.status==='Resuelta'?' done':''}"><span><b>${c.status==='Resuelta'?'Solicitud resuelta':'Solicitud de garantía'}</b> del ${fmt(c.date)}: ${esc(c.text)}${c.status==='Resuelta'?` · resuelta el ${fmt(c.resolved)}`:''}</span>${c.status!=='Resuelta'?`<button data-res="${t.id}">Marcar resuelta</button>`:''}</div>`:''}</li>`}).join('')}
-$('#q').addEventListener('input',renderHist);
-$('#list').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]'),rs=e.target.closest('[data-res]'),xu=e.target.closest('[data-exuse]');
-  if(xu){const t=S.tickets.find(x=>x.id===xu.dataset.exuse);if(t){t.exUsed=today();persist();renderHist();toast('Cambio registrado en '+t.exCode)}}
-  if(o){const t=S.tickets.find(x=>x.id===o.dataset.open);if(!t)return;for(const k of [...SALE,'kind','saleDate'])$('#'+k).value=t[k]??'';$('#months').value=String(t.months);$('#exOn').checked=!!t.exOn;$('#exDays').value=t.exDays||M().exDays;loaded=t.id;tab('emit');window.scrollTo({top:0})}
-  if(rs){const t=S.tickets.find(x=>x.id===rs.dataset.res);if(t&&t.claim){t.claim.status='Resuelta';t.claim.resolved=today();persist();renderHist();toast('Solicitud marcada como resuelta')}}
-  if(d){const id=d.dataset.del;if(confirmId===id){S.tickets=S.tickets.filter(t=>t.id!==id);persist();if(loaded===id)loaded=null;confirmId=null;toast('Ticket eliminado')}else confirmId=id;renderHist()}});
-const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-$('#csv').addEventListener('click',async()=>{const rows=S.tickets.filter(t=>t.merchantId===M().id);const head=['Código','Emitido','Cliente','RUT','Email','Teléfono','Tipo','Descripción','Marca/modelo','Serie','Documento','Monto','Venta','Meses','Vence','Ticket de cambio','Días de cambio','Cambio hasta','Cambio realizado','Solicitud'];const t='﻿'+[head,...rows.map(h=>[h.code,h.issued,h.cName,h.cRut,h.cEmail,h.cPhone,h.kind,h.desc,h.brand,h.serial,h.doc,h.amount,h.saleDate,h.months,h.end,h.exCode||'',h.exDays||'',h.exEnd||'',h.exUsed||'',h.claim?h.claim.status:''])].map(r=>r.map(csvCell).join(';')).join('\n');if(!await save('tickets-garantia.csv',t))overlay(`<b>CSV</b><textarea readonly>${esc(t)}</textarea>`)});
+  const m=M(),ps=S.purchases.filter(p=>p.merchantId===m.id);
+  const items=ps.flatMap(p=>p.items);
+  const act=items.filter(it=>daysLeft(it.end)>=0);
+  $('#stats').innerHTML=`<div><b>${ps.length}</b><span>Compras emitidas</span></div><div><b>${items.length}</b><span>Productos cubiertos</span></div><div><b>${act.length}</b><span>Garantías vigentes</span></div><div><b>${items.filter(exAlive).length}</b><span>Cambios vigentes</span></div><div><b>${items.filter(it=>giftTaken(it)).length}</b><span>Regalados y activados</span></div>`;
+  const s=q.toLowerCase();
+  const list=ps.filter(p=>!s||[p.code,p.cName,p.cRut,p.cEmail,p.doc,...p.items.flatMap(it=>[it.desc,it.serial,lineCode(p,it)])].join(' ').toLowerCase().includes(s));
+  $('#list').innerHTML=list.length?list.map(p=>{
+    const acc=!!customerFor(p),unc=p.claimCode&&!p.cRut&&!p.cEmail;
+    return `<li><div><div class="code">${esc(p.code)}</div><div class="sub">Emitida ${fmt(p.issued)}</div></div>
+    <div><div>${esc(p.cName||'Sin cliente')}${acc?' <span class="badge ok" style="font-size:12px">Con cuenta</span>':''}${unc?` <span class="badge soon" style="font-size:12px">Por reclamar · ${esc(p.claimCode)}</span>`:''}</div>
+    <div class="sub">${p.items.length} producto${p.items.length>1?'s':''} · ${clp(totalOf(p))||'sin monto'}${p.doc?' · '+esc(p.doc):''}${p.source?' · vía '+esc(p.source):''}</div></div>
+    <span class="badge ${act.length?'ok':'no'}">${p.items.filter(it=>daysLeft(it.end)>=0).length}/${p.items.length} vigentes</span>
+    <div class="li-act"><button data-open="${p.id}">Ver líneas</button><button class="danger" data-del="${p.id}">${confirmId===p.id?'¿Eliminar?':'Eliminar'}</button></div>
+    <ul class="items" style="grid-column:1/-1">${p.items.map(it=>{const[cls,lab]=itemStatus(it);
+      return `<li class="it${exAlive(it)?'':' off'}"><div class="ihead"><span class="num">${it.n}</span><span class="nm">${esc(it.desc)}</span><span class="sub">${esc(lineCode(p,it))}</span></div>
+      <div class="sub">${esc(exInfo(it))} · garantía ${mlabel(it.months)} hasta el ${fmt(it.end)}${giftTaken(it)?' · regalado y activado':giftPending(it)?' · regalo por activar':''}</div>
+      <div class="tags"><span class="badge ${cls}">${lab}</span>${it.claim?`<span class="badge ${it.claim.status==='Resuelta'?'ok':'cl'}">${it.claim.status==='Resuelta'?'Solicitud resuelta':'Solicitud recibida'}</span>`:''}</div>
+      <div class="acts">${exAlive(it)?`<button class="go" data-ex="${p.id}:${it.id}">Registrar cambio</button>`:''}${it.claim&&it.claim.status!=='Resuelta'?`<button data-res="${p.id}:${it.id}">Marcar resuelta</button>`:''}</div></li>`}).join('')}</ul></li>`}).join(''):`<li class="empty" style="grid-column:1/-1">${ps.length?'Ninguna compra coincide con la búsqueda.':'Aún no emites compras con este comercio.'}</li>`;
+  $('#hcount').textContent=ps.length?`(${ps.length})`:''}
+$('#q').addEventListener('input',e=>{q=e.target.value;renderHist()});
+$('#list').addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]');if(o){const p=S.purchases.find(x=>x.id===o.dataset.open);if(p)overlay(`<div class="tk">${purchaseSVG(p).svg}</div>`);return}
+  const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del;if(confirmId!==id){confirmId=id;renderHist();setTimeout(()=>{if(confirmId===id){confirmId=null;renderHist()}},4000);return}S.purchases=S.purchases.filter(x=>x.id!==id);confirmId=null;persist();renderHist();toast('Compra eliminada');return}
+  const x=e.target.closest('[data-ex]');if(x){const[pid,iid]=x.dataset.ex.split(':');const[p,it]=findItem(pid,iid);if(!p||!it)return;
+    it.exUsed=today();it.end=addMonths(today(),it.months);persist();renderHist();toast(`Cambio registrado en ${lineCode(p,it)}. La garantía de esa línea parte de nuevo hoy.`);return}
+  const r=e.target.closest('[data-res]');if(r){const[pid,iid]=r.dataset.res.split(':');const[p,it]=findItem(pid,iid);if(it&&it.claim){it.claim.status='Resuelta';it.claim.resolved=today();persist();renderHist();toast('Solicitud marcada como resuelta')}}});
+$('#csv').addEventListener('click',()=>{const m=M(),ps=S.purchases.filter(p=>p.merchantId===m.id);
+  const rows=[['Compra','Linea','Codigo linea','Cliente','RUT','Email','Documento','Fecha venta','Producto','Tipo','Marca','Serie','Monto','Cambio dias','Cambio hasta','Cambio usado','Garantia meses','Garantia hasta','Regalado a','Regalo activado']];
+  for(const p of ps)for(const it of p.items)rows.push([p.code,it.n,lineCode(p,it),p.cName,p.cRut,p.cEmail,p.doc,p.saleDate,it.desc,it.kind,it.brand,it.serial,it.amount,it.exOn?it.exDays:'',it.exOn?it.exEnd:'',it.exUsed||'',it.months,it.end,it.gift?it.gift.to||'':'',giftTaken(it)?'si':'']);
+  const csv=rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  if(dl){save(`compras-${(m.prefix||'tkt').toLowerCase()}.csv`,blob).then(ok=>{if(ok)toast('CSV exportado');else copyStr(csv,'CSV copiado')});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`compras-${(m.prefix||'tkt').toLowerCase()}.csv`;a.click();toast('CSV exportado')});
 
-/* ---------- integraciones ---------- */
+/* ---------- comercio: integraciones ---------- */
 function renderInt(){const m=M();ensure(m);
   $('#conns').innerHTML=CONNS.map(([k,n,d])=>{const on=!!m.integrations[k];return `<div class="conn${on?' on':''}"><b>${n}</b><span class="sub">${d}</span><span class="badge ${on?'ok':'no'}" style="justify-self:start">${on?'Conectado':'Sin conectar'}</span><button class="btn${on?'':' co'}" data-conn="${k}">${on?'Desconectar':'Conectar'}</button></div>`}).join('');
   $('#rules').innerHTML=m.rules.length?m.rules.map(r=>`<li><span>Contiene “<b>${esc(r.kw)}</b>”: ${mlabel(r.months)}</span><button class="btn" style="min-height:40px" data-rdel="${r.id}">Quitar</button></li>`).join(''):'<li class="sub">Sin reglas: todas las ventas usan 6 meses.</li>';
   const any=CONNS.some(([k])=>m.integrations[k]);$('#sim').disabled=!any;
-  $('#simHint').textContent=any?'Cada venta que emite el sistema conectado llega aquí y se convierte en ticket.':'Conecta al menos un sistema para empezar a recibir ventas.';
+  $('#simHint').textContent=any?'Cada boleta que emite el sistema conectado llega aquí y se convierte en una compra con sus líneas.':'Conecta al menos un sistema para empezar a recibir ventas.';
   $('#feed').innerHTML=m.feed.length?m.feed.map(f=>`<li>${f.html}</li>`).join(''):'<li class="sub">Aún no llegan ventas.</li>'}
-$('#conns').addEventListener('click',e=>{const b=e.target.closest('[data-conn]');if(!b)return;const m=M(),k=b.dataset.conn;m.integrations[k]=!m.integrations[k];persist();renderInt();if(m.integrations[k])toast(CONNS.find(c=>c[0]===k)[1]+' conectado: las próximas ventas generan su ticket solas.')});
+$('#conns').addEventListener('click',e=>{const b=e.target.closest('[data-conn]');if(!b)return;const m=M(),k=b.dataset.conn;m.integrations[k]=!m.integrations[k];persist();renderInt();if(m.integrations[k])toast(CONNS.find(c=>c[0]===k)[1]+' conectado: las próximas boletas generan su compra solas.')});
 $('#rules').addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(!b)return;const m=M();m.rules=m.rules.filter(r=>r.id!==b.dataset.rdel);persist();renderInt()});
 $('#ruleForm').addEventListener('submit',e=>{e.preventDefault();const kw=$('#rKw').value.trim();if(!kw)return;M().rules.push({id:uid(),kw,months:Number($('#rM').value)});$('#rKw').value='';persist();renderInt()});
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 $('#sim').addEventListener('click',()=>{const m=M(),srcs=CONNS.filter(([k])=>m.integrations[k]);if(!srcs.length)return;const src=pick(srcs);
-  const[desc,brand,amount]=pick(CATALOG[m.id]||GEN);const online=!['bsale','api'].includes(src[0]);let p=pick(PEOPLE);if(online&&!p)p=PEOPLE[2];
+  const online=!['bsale','api'].includes(src[0]);let who=pick(PEOPLE);if(online&&!who)who=PEOPLE[2];
   m.docSeq=(m.docSeq||4600)+1;const docLabel=online?`Pedido #${m.docSeq}`:`Boleta ${String(m.docSeq).padStart(6,'0')}`;
-  const key=plain(desc).toLowerCase(),rule=m.rules.find(r=>key.includes(plain(r.kw).toLowerCase())),months=rule?rule.months:6;
-  const d={...(p||{cName:'Por reclamar',cRut:'',cEmail:'',cPhone:''}),kind:/reparaci|mantenci|servicio/i.test(desc)?'Servicio':'Producto',desc,brand,serial:brand?'SN-'+Math.random().toString(36).slice(2,8).toUpperCase():'',doc:docLabel,amount:String(amount),saleDate:today(),months};
-  const r=build(m,d,today());r.id=uid();r.claim=null;r.source=src[1];if(!p)r.claimCode=Math.random().toString(36).slice(2,8).toUpperCase();
-  S.tickets.unshift(r);const c=customerFor(r);
-  const who=r.claimCode?`La boleta no trae cliente: se imprime un QR con el código <b>${r.claimCode}</b> para que lo guarde en su cuenta`:c?`Enviado a ${esc(r.cName)} y agregado a su billetera`:`Enviado a ${esc(r.cEmail)}; aparecerá en su billetera cuando cree su cuenta`;
-  m.feed.unshift({html:`<b>${esc(src[1])}</b> · ${esc(docLabel)} · ${clp(amount)}<div class="steps sub"><span>${esc(desc)}</span><span>${r.exOn?`1. Cambio: ${r.exDays} días, hasta el ${fmt(r.exEnd)} · ticket <b>${esc(r.exCode)}</b>`:'1. Servicio: sin ticket de cambio'}</span><span>2. Garantía, regla ${rule?`“${esc(rule.kw)}”`:'por defecto'}: ${mlabel(months)} · ticket <b>${esc(r.code)}</b></span><span>${who}</span></div>`});
-  m.feed=m.feed.slice(0,20);persist();renderInt();toast(r.exOn?`Tickets ${r.exCode} y ${r.code} generados automáticamente`:`Ticket ${r.code} generado automáticamente`)});
+  const pool=(CATALOG[m.id]||GEN).slice(),n=1+Math.floor(Math.random()*Math.min(3,pool.length)),lines=[];
+  for(let i=0;i<n;i++){const[desc,brand,amount]=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+    const svc=/reparaci|mantenci|servicio|instalaci/i.test(desc);
+    lines.push({kind:svc?'Servicio':'Producto',desc,brand,serial:brand?'SN-'+Math.random().toString(36).slice(2,8).toUpperCase():'',amount:String(amount),months:monthsFor(m,desc),exDays:svc?0:m.exDays})}
+  const d={...(who||{cName:'Por reclamar',cRut:'',cEmail:'',cPhone:''}),doc:docLabel,saleDate:today()};
+  const p=buildPurchase(m,d,lines,today());p.source=src[1];if(!who)p.claimCode=gcode();
+  S.purchases.unshift(p);const c=customerFor(p);
+  const dest=p.claimCode?`La boleta no trae cliente: se imprime el código <b>${esc(p.claimCode)}</b> para que la reclame`:c?`Enviada a ${esc(p.cName)} y agregada a su billetera`:`Enviada a ${esc(p.cEmail)}; aparecerá en su billetera cuando cree su cuenta`;
+  m.feed.unshift({html:`<b>${esc(src[1])}</b> · ${esc(docLabel)} · ${clp(totalOf(p))}<div class="steps sub"><span>Un solo ticket de compra <b>${esc(p.code)}</b> con ${p.items.length} línea${p.items.length>1?'s':''}</span>${p.items.map(it=>`<span>${it.n}. ${esc(it.desc)} · ${it.exOn?`cambio ${it.exDays} d`:'sin cambio'} · garantía ${mlabel(it.months)}</span>`).join('')}<span>${dest}</span></div>`});
+  m.feed=m.feed.slice(0,20);persist();renderInt();toast(`Compra ${p.code} generada con ${p.items.length} línea${p.items.length>1?'s':''}`)});
 
 /* ---------- cliente ---------- */
-let pending=null,newIds=new Set(),cFilter='all';
+let pending=null,newIds=new Set(),cFilter='all',cQ='';
 const me=()=>S.customers.find(c=>c.id===S.session.customerId);
 function sendCode(p){pending={...p,code:String(Math.floor(100000+Math.random()*900000))};
   $('#mail').innerHTML=`<span class="sub">Correo simulado enviado a ${esc(p.email)}</span><b>Tu código de verificación es</b><span class="big">${pending.code}</span>`;
@@ -495,36 +631,106 @@ $('#vBack').addEventListener('click',()=>{pending=null;$('#vForm').hidden=true;$
 $('#vForm').addEventListener('submit',e=>{e.preventDefault();if(!pending)return;if($('#vCode').value.trim()!==pending.code){$('#vErr').textContent='El código no coincide.';return}
   let c;if(pending.type==='signup'){c={id:uid(),name:pending.name,rut:pending.rut,email:pending.email,phone:pending.phone,created:today(),seen:[]};S.customers.push(c)}else c=S.customers.find(x=>x.id===pending.id);
   pending=null;$('#vForm').hidden=true;$('#lForm').hidden=false;$('#sForm').reset();$('#lId').value='';
-  S.session.customerId=c.id;const mine=S.tickets.filter(t=>matches(t,c));newIds=new Set(mine.filter(t=>!c.seen.includes(t.id)).map(t=>t.id));c.seen=mine.map(t=>t.id);persist();renderClient()});
+  S.session.customerId=c.id;const mine=myItems(c);newIds=new Set(mine.filter(([p,it])=>!c.seen.includes(it.id)).map(([p,it])=>it.id));c.seen=mine.map(([p,it])=>it.id);persist();renderClient()});
+
+/* lineas que le pertenecen: compradas (y no regaladas) + regaladas a el */
+function myItems(c){const out=[];
+  for(const p of S.purchases){const mine=matches(p,c);
+    for(const it of p.items){
+      if(it.gift&&it.gift.holderId===c.id)out.push([p,it,'gift']);
+      else if(mine&&!giftTaken(it))out.push([p,it,'own'])}}
+  return out}
+function myPurchases(c){const map=new Map();
+  for(const[p,it,kind] of myItems(c)){if(kind!=='own')continue;if(!map.has(p.id))map.set(p.id,[p,[]]);map.get(p.id)[1].push(it)}
+  return[...map.values()]}
 function renderClient(){const c=me();$('#cAuth').hidden=!!c;$('#cHome').hidden=!c;if(!c)return;
-  const all=S.tickets.filter(t=>matches(t,c));
-  const fresh=all.filter(t=>!c.seen.includes(t.id));if(fresh.length){fresh.forEach(t=>newIds.add(t.id));c.seen=all.map(t=>t.id);persist()}
-  const q=(cQ||'').toLowerCase();
-  const list=all.filter(t=>{const d=daysLeft(t.end);return(cFilter==='all'||(cFilter==='ok'&&d>=0)||(cFilter==='soon'&&d>=0&&d<=30)||(cFilter==='no'&&d<0))&&(!q||[t.code,t.exCode,t.bName,t.desc,t.brand,t.serial].join(' ').toLowerCase().includes(q))});
-  const merch=[...new Set(all.map(t=>t.merchantId))];
-  const groups={};for(const t of list.sort((a,b)=>a.end.localeCompare(b.end)))(groups[t.merchantId]=groups[t.merchantId]||[]).push(t);
-  const nNew=all.filter(t=>newIds.has(t.id)),nm=new Set(nNew.map(t=>t.merchantId)).size;
-  const act=all.filter(t=>daysLeft(t.end)>=0);
+  const all=myItems(c);
+  const fresh=all.filter(([p,it])=>!c.seen.includes(it.id));
+  if(fresh.length){fresh.forEach(([p,it])=>newIds.add(it.id));c.seen=all.map(([p,it])=>it.id);persist()}
+  const gifts=all.filter(([p,it,k])=>k==='gift');
+  const mineP=myPurchases(c);
+  const act=all.filter(([p,it])=>daysLeft(it.end)>=0);
+  const s=(cQ||'').toLowerCase();
+  const keep=(p,it)=>{const d=daysLeft(it.end);return(cFilter==='all'||(cFilter==='ok'&&d>=0)||(cFilter==='soon'&&d>=0&&d<=30)||(cFilter==='no'&&d<0)||(cFilter==='cam'&&exAlive(it)))&&(!s||[p.code,lineCode(p,it),p.bName,it.desc,it.brand,it.serial].join(' ').toLowerCase().includes(s))};
+  const nNew=all.filter(([p,it])=>newIds.has(it.id));
+  const merch=[...new Set(all.map(([p])=>p.merchantId))];
+  const sentPending=[];for(const[p,items] of mineP)for(const it of items)if(giftPending(it))sentPending.push([p,it]);
+  const groups=[];for(const[p,items] of mineP){const vis=items.filter(it=>keep(p,it));if(vis.length)groups.push([p,vis])}
+  const gvis=gifts.filter(([p,it])=>keep(p,it));
   $('#cHome').innerHTML=`<div class="hello"><div><span class="sub">RUT ${esc(c.rut)} · ${esc(c.email)}</span><h2>Hola, ${esc(c.name.split(' ')[0])}</h2></div><button class="btn" id="out">Cerrar sesión</button></div>
-  ${nNew.length?`<div class="found fade"><b>Encontramos ${nNew.length} ticket${nNew.length>1?'s':''} nuevo${nNew.length>1?'s':''}</b> de ${nm} comercio${nm>1?'s':''} asociado${nNew.length>1?'s':''} a tu RUT o email.</div>`:''}
-  <div class="stats"><div><b>${act.length}</b><span>Garantías vigentes</span></div><div><b>${act.filter(t=>daysLeft(t.end)<=30).length}</b><span>Vencen en 30 días</span></div><div><b>${all.length-act.length}</b><span>Vencidas</span></div><div><b>${all.filter(t=>t.exOn&&!t.exUsed&&daysLeft(t.exEnd)>=0).length}</b><span>Cambios vigentes</span></div><div><b>${merch.length}</b><span>Comercios</span></div></div>
-  <div class="tools"><div class="chips" id="cf">${[['all','Todas'],['ok','Vigentes'],['soon','Por vencer'],['no','Vencidas']].map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${cFilter===k}">${l}</button>`).join('')}</div><input type="search" id="cq" placeholder="Buscar producto, comercio o código" aria-label="Buscar en mis tickets" value="${esc(cQ)}"></div>
-  ${!all.length?`<p class="empty">Aún no hay tickets asociados a tu RUT o email. Cuando un comercio que usa la app te emita uno, aparecerá aquí. Para probarlo, cambia a "Soy comercio" y emite uno con tu RUT.</p>`:!list.length?'<p class="empty">Ningún ticket coincide con el filtro.</p>':''}
-  ${Object.entries(groups).map(([mid,ts])=>{const m=S.merchants.find(x=>x.id===mid)||{};return `<section class="group"><div class="ghead"><h3>${esc(ts[0].bName||m.name)}</h3><span class="sub">${esc(ts[0].bContact||'')} · ${ts.length} ticket${ts.length>1?'s':''}</span></div><div class="cards">${ts.map(t=>{const[cls,lab]=status(t);return `<button class="card ${cls}" data-t="${t.id}"><span class="t">${esc(t.desc)}</span><span class="sub">${esc(t.code)} · ${t.kind} · ${mlabel(t.months)}</span><span class="sub">Vence el ${fmt(t.end)}</span><span class="tags"><span class="badge ${cls}">${lab}</span>${t.exOn&&!t.exUsed&&daysLeft(t.exEnd)>=0?`<span class="badge soon">Cambio hasta ${fmt(t.exEnd)}</span>`:''}${t.exUsed?'<span class="badge no">Cambio usado</span>':''}${newIds.has(t.id)?'<span class="badge new">Nuevo</span>':''}${t.claim?`<span class="badge ${t.claim.status==='Resuelta'?'ok':'cl'}">${t.claim.status==='Resuelta'?'Solicitud resuelta':'Solicitud enviada'}</span>`:''}</span></button>`}).join('')}</div></section>`}).join('')}
-  <form id="claimForm" class="panel" style="margin-top:8px" novalidate><h3>¿Tu boleta trae un código para guardar la garantía?</h3><p>Escanea el QR de la boleta o escribe el código, y el ticket queda en tu cuenta.</p><div class="row3"><input id="claimCode" placeholder="Ej.: K3F9QA" aria-label="Código del ticket" maxlength="8" style="text-transform:uppercase"><button class="btn co">Guardar en mi cuenta</button></div><p class="err" id="claimErr" aria-live="polite"></p></form>`;
-}
-let cQ='';
-$('#cHome').addEventListener('click',e=>{if(e.target.id==='out'){S.session.customerId=null;newIds=new Set();cQ='';cFilter='all';persist();renderClient();return}
+  ${nNew.length?`<div class="found fade"><b>Encontramos ${nNew.length} producto${nNew.length>1?'s':''} nuevo${nNew.length>1?'s':''}</b> asociado${nNew.length>1?'s':''} a tu RUT, a tu email o regalado${nNew.length>1?'s':''} a ti.</div>`:''}
+  <div class="stats"><div><b>${mineP.length}</b><span>Compras</span></div><div><b>${act.length}</b><span>Garantías vigentes</span></div><div><b>${all.filter(([p,it])=>exAlive(it)).length}</b><span>Cambios vigentes</span></div><div><b>${gifts.length}</b><span>Regalos recibidos</span></div><div><b>${merch.length}</b><span>Comercios</span></div></div>
+  ${sentPending.length?`<div class="giftbox wait"><b>Regalos esperando activación:</b> ${sentPending.map(([p,it])=>`${esc(it.desc)} (código <span class="gcode">${esc(it.gift.code)}</span>${it.gift.to?', para '+esc(it.gift.to):''})`).join(' · ')}</div>`:''}
+  <div class="tools"><div class="chips" id="cf">${[['all','Todo'],['ok','Vigentes'],['soon','Por vencer'],['cam','Con cambio'],['no','Vencidas']].map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${cFilter===k}">${l}</button>`).join('')}</div><input type="search" id="cq" placeholder="Buscar producto, comercio o código" aria-label="Buscar en mis compras" value="${esc(cQ)}"></div>
+  ${!all.length?`<p class="empty">Aún no hay compras asociadas a tu RUT o email. Cuando un comercio que usa la app te emita una, aparecerá aquí. Para probarlo, cambia a "Soy comercio" y emite una compra con tu RUT.</p>`:(!groups.length&&!gvis.length)?'<p class="empty">Nada coincide con el filtro.</p>':''}
+  ${gvis.length?`<section class="group"><div class="ghead"><h3>Regalos que te hicieron</h3><span class="sub">${gvis.length} producto${gvis.length>1?'s':''} a tu nombre</span></div><ul class="items">${gvis.map(([p,it])=>itemHTML(p,it,'gift')).join('')}</ul></section>`:''}
+  ${groups.map(([p,items])=>`<section class="group"><div class="ghead"><h3>${esc(p.bName)}</h3><span class="sub">Compra ${esc(p.code)} · ${fmt(p.saleDate)}${p.doc?' · '+esc(p.doc):''} · ${items.length} de ${p.items.length} producto${p.items.length>1?'s':''}</span></div>
+    <div class="actions" style="margin:10px 0 0"><button class="btn" data-pt="${p.id}">Ver ticket de compra</button></div>
+    <ul class="items">${items.map(it=>itemHTML(p,it,'own')).join('')}</ul></section>`).join('')}
+  <form id="claimForm" class="panel" style="margin-top:8px" novalidate><h3>¿Te regalaron un producto o tu boleta trae un código?</h3><p>Escribe el código del ticket de regalo o el de la compra, y queda en tu cuenta.</p><div class="row3"><input id="claimCode" placeholder="Ej.: K3F9QA" aria-label="Código" maxlength="8" style="text-transform:uppercase"><button class="btn co">Agregar a mi cuenta</button></div><p class="err" id="claimErr" aria-live="polite"></p></form>`}
+function itemHTML(p,it,kind){const[cls,lab]=itemStatus(it);const g=it.gift;
+  return `<li class="it${daysLeft(it.end)<0?' off':''}">
+  <div class="ihead"><span class="num">${it.n}</span><span class="nm">${esc(it.desc)}</span><span class="sub">${esc(lineCode(p,it))}</span></div>
+  <div class="sub">${kind==='gift'?esc(p.bName)+' · ':''}${it.brand?esc(it.brand)+' · ':''}garantía ${mlabel(it.months)} hasta el ${fmt(it.end)}${kind==='own'&&it.amount?' · '+clp(it.amount):''}</div>
+  <div class="sub">${esc(exInfo(it))}</div>
+  <div class="tags"><span class="badge ${cls}">${lab}</span>${exAlive(it)?'<span class="badge soon">Cambio disponible</span>':''}${it.exUsed?'<span class="badge no">Cambio usado</span>':''}${kind==='gift'?'<span class="badge ok">Regalo a tu nombre</span>':''}${giftPending(it)?'<span class="badge soon">Regalo por activar</span>':''}${newIds.has(it.id)?'<span class="badge new">Nuevo</span>':''}${it.claim?`<span class="badge ${it.claim.status==='Resuelta'?'ok':'cl'}">${it.claim.status==='Resuelta'?'Solicitud resuelta':'Solicitud enviada'}</span>`:''}</div>
+  ${giftPending(it)?`<div class="giftbox wait">Regalado${g.to?' a '+esc(g.to):''} el ${fmt(g.sentAt)}. Código <span class="gcode">${esc(g.code)}</span>. Mientras no lo active, el cambio sigue siendo tuyo.</div>`:''}
+  <div class="acts">
+    <button data-open="${p.id}:${it.id}">Ver detalle</button>
+    ${kind==='own'&&!g&&it.kind!=='Servicio'&&daysLeft(it.end)>=0?`<button data-gift="${p.id}:${it.id}">Regalar este producto</button>`:''}
+    ${giftPending(it)?`<button data-gshow="${p.id}:${it.id}">Ver ticket de regalo</button><button class="warn" data-grev="${p.id}:${it.id}">Revocar regalo</button>`:''}
+  </div></li>`}
+$('#cHome').addEventListener('click',e=>{
+  if(e.target.id==='out'){S.session.customerId=null;newIds=new Set();cQ='';cFilter='all';persist();renderClient();return}
   const f=e.target.closest('[data-f]');if(f){cFilter=f.dataset.f;renderClient();return}
-  const card=e.target.closest('[data-t]');if(card)openDetail(card.dataset.t)});
+  const pt=e.target.closest('[data-pt]');if(pt){const p=S.purchases.find(x=>x.id===pt.dataset.pt);if(p)overlay(`<div class="tk">${purchaseSVG(p).svg}</div><div class="actions"><button class="btn" data-a="png" data-p="${p.id}">Descargar imagen</button><button class="btn" data-a="copy" data-p="${p.id}">Copiar texto</button></div>`);return}
+  const o=e.target.closest('[data-open]');if(o){const[pid,iid]=o.dataset.open.split(':');openItem(pid,iid);return}
+  const gf=e.target.closest('[data-gift]');if(gf){const[pid,iid]=gf.dataset.gift.split(':');giftFlow(pid,iid);return}
+  const gs=e.target.closest('[data-gshow]');if(gs){const[pid,iid]=gs.dataset.gshow.split(':');showGift(pid,iid);return}
+  const gr=e.target.closest('[data-grev]');if(gr){const[pid,iid]=gr.dataset.grev.split(':');const[p,it]=findItem(pid,iid);
+    if(!it||!giftPending(it))return;it.gift=null;persist();renderClient();toast('Regalo revocado: el producto vuelve a estar a tu nombre');return}});
 $('#cHome').addEventListener('input',e=>{if(e.target.id==='cq'){cQ=e.target.value;const pos=e.target.selectionStart;renderClient();const n=$('#cq');n.focus();n.setSelectionRange(pos,pos)}});
-$('#cHome').addEventListener('submit',e=>{if(e.target.id!=='claimForm')return;e.preventDefault();const code=$('#claimCode').value.trim().toUpperCase();const t=code&&S.tickets.find(x=>x.claimCode===code&&!x.cRut&&!x.cEmail);if(!t){$('#claimErr').textContent='No encontramos un ticket pendiente con ese código.';return}const c=me();t.cName=c.name;t.cRut=c.rut;t.cEmail=c.email;t.cPhone=c.phone||'';persist();renderClient();toast('Ticket '+t.code+' guardado en tu cuenta')});
-function openDetail(id){const t=S.tickets.find(x=>x.id===id);if(!t)return;const st=stateOf(t),xs=t.exOn?exStateOf(t):'',c=t.claim;
-  overlay(`<div class="tk">${ticketsHTML(t,st,xs)}</div><div class="actions"><button class="btn" data-a="png">Descargar ${t.exOn?'imágenes':'imagen'}</button><button class="btn" data-a="copy">Copiar texto</button></div>
-  <div id="claimBox" style="margin-top:16px">${c?`<div class="claim${c.status==='Resuelta'?' done':''}"><span><b>${c.status==='Resuelta'?'Solicitud resuelta':'Solicitud enviada'}</b> el ${fmt(c.date)}: ${esc(c.text)}${c.status==='Resuelta'?` · resuelta el ${fmt(c.resolved)}`:' · el comercio la verá en su historial.'}</span></div>`:st==='Vigente'?`<label>¿Falla tu ${t.kind==='Servicio'?'servicio':'producto'}? Cuéntale al comercio qué pasa<textarea id="clText" maxlength="300" placeholder="Ej.: dejó de enfriar el compartimento inferior desde el lunes."></textarea></label><p class="err" id="clErr"></p><button class="btn main" data-a="claim">Solicitar garantía</button>`:'<p class="sub">Esta garantía venció; ya no se pueden enviar solicitudes.</p>'}</div>`);
-  $('#overBody').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;
-    if(a.dataset.a==='png')downloadPNG(t,st,xs);if(a.dataset.a==='copy')copyText(t);
-    if(a.dataset.a==='claim'){const v=$('#clText').value.trim();if(v.length<8){$('#clErr').textContent='Describe brevemente la falla.';return}t.claim={date:today(),text:v,status:'Recibida'};persist();$('#over').hidden=true;renderClient();toast('Solicitud enviada a '+t.bName)}}}
+$('#cHome').addEventListener('submit',e=>{if(e.target.id!=='claimForm')return;e.preventDefault();
+  const code=$('#claimCode').value.trim().toUpperCase(),c=me(),E=$('#claimErr');E.textContent='';
+  if(!code){E.textContent='Escribe un código.';return}
+  for(const p of S.purchases)for(const it of p.items)if(it.gift&&it.gift.code===code&&!it.gift.holderId){
+    if(matches(p,c)){E.textContent='Ese regalo salió de tu propia compra. Compártelo con quien se lo regalaste.';return}
+    it.gift.holderId=c.id;it.gift.claimedAt=today();newIds.add(it.id);persist();renderClient();toast(`${it.desc} quedó a tu nombre`);return}
+  const p=S.purchases.find(x=>x.claimCode===code&&!x.cRut&&!x.cEmail);
+  if(p){p.cName=c.name;p.cRut=c.rut;p.cEmail=c.email;p.cPhone=c.phone||'';persist();renderClient();toast('Compra '+p.code+' guardada en tu cuenta');return}
+  E.textContent='No encontramos nada con ese código.'});
+function giftFlow(pid,iid){const[p,it]=findItem(pid,iid);if(!p||!it)return;
+  overlay(`<b>Regalar ${esc(it.desc)}</b>
+  <p class="sub">Se genera un ticket de regalo sin el precio. Quien lo reciba activa el código en su cuenta y, desde ese momento, el cambio y la garantía de este producto son suyos. El resto de tu compra no se toca.</p>
+  <label>¿Para quién es? (opcional, solo para que lo reconozcas)<input id="gTo" maxlength="40" placeholder="Ej.: mi hermana María"></label>
+  <p class="err" id="gErr"></p>
+  <button class="btn co" data-a="gdo">Generar ticket de regalo</button>`);
+  $('#overBody').onclick=ev=>{const a=ev.target.closest('[data-a]');if(!a||a.dataset.a!=='gdo')return;
+    it.gift={code:gcode(),to:$('#gTo').value.trim(),sentAt:today(),holderId:null,claimedAt:null};
+    persist();showGift(pid,iid);renderClient();toast('Ticket de regalo generado')}}
+function showGift(pid,iid){const[p,it]=findItem(pid,iid);if(!p||!it||!it.gift)return;
+  overlay(`<div class="tk">${giftSVG(p,it).svg}</div>
+  <div class="giftbox">Código <span class="gcode">${esc(it.gift.code)}</span>${it.gift.to?' · para '+esc(it.gift.to):''}${giftTaken(it)?` · activado el ${fmt(it.gift.claimedAt)}`:' · aún no lo activan'}</div>
+  <div class="actions"><button class="btn" data-a="gpng">Descargar imagen</button><button class="btn" data-a="gcopy">Copiar mensaje para WhatsApp</button></div>`);
+  $('#overBody').onclick=ev=>{const a=ev.target.closest('[data-a]');if(!a)return;
+    if(a.dataset.a==='gpng')downloadPNGs([[`regalo-${it.gift.code}.png`,giftSVG(p,it)]]);
+    if(a.dataset.a==='gcopy')copyStr(giftText(p,it),'Mensaje copiado')}}
+function openItem(pid,iid){const[p,it]=findItem(pid,iid);if(!p||!it)return;const c=me();
+  const gift=it.gift&&it.gift.holderId===c.id;
+  const alive=daysLeft(it.end)>=0;
+  overlay(`<div class="tk">${gift?giftSVG(p,it).svg:purchaseSVG(p).svg}</div>
+  <div class="it" style="margin-top:14px"><div class="ihead"><span class="num">${it.n}</span><span class="nm">${esc(it.desc)}</span><span class="sub">${esc(lineCode(p,it))}</span></div>
+  <div class="sub">${esc(p.bName)} · garantía ${mlabel(it.months)} hasta el ${fmt(it.end)}</div><div class="sub">${esc(exInfo(it))}</div></div>
+  <div class="actions"><button class="btn" data-a="png">Descargar imagen</button><button class="btn" data-a="copy">Copiar texto</button></div>
+  <div id="claimBox" style="margin-top:16px">${it.claim?`<div class="claim${it.claim.status==='Resuelta'?' done':''}"><span><b>${it.claim.status==='Resuelta'?'Solicitud resuelta':'Solicitud enviada'}</b> el ${fmt(it.claim.date)}: ${esc(it.claim.text)}${it.claim.status==='Resuelta'?` · resuelta el ${fmt(it.claim.resolved)}`:' · el comercio la verá en su historial.'}</span></div>`:alive?`<label>¿Falla este ${it.kind==='Servicio'?'servicio':'producto'}? Cuéntale al comercio qué pasa<textarea id="clText" maxlength="300" placeholder="Ej.: dejó de enfriar el compartimento inferior desde el lunes."></textarea></label><p class="err" id="clErr"></p><button class="btn main" data-a="claim">Solicitar garantía de esta línea</button>`:'<p class="sub">La garantía de esta línea venció; ya no se pueden enviar solicitudes.</p>'}</div>`);
+  $('#overBody').onclick=ev=>{const a=ev.target.closest('[data-a]');if(!a)return;
+    if(a.dataset.a==='png')downloadPNGs(gift?[[`regalo-${it.gift.code}.png`,giftSVG(p,it)]]:[[`compra-${p.code}.png`,purchaseSVG(p)]]);
+    if(a.dataset.a==='copy')copyStr(gift?giftText(p,it):purchaseText(p));
+    if(a.dataset.a==='claim'){const v=$('#clText').value.trim();if(v.length<8){$('#clErr').textContent='Describe brevemente la falla.';return}
+      it.claim={date:today(),text:v,status:'Recibida'};persist();$('#over').hidden=true;renderClient();toast('Solicitud enviada a '+p.bName)}}}
+$('#over').addEventListener('click',e=>{const a=e.target.closest('[data-a][data-p]');if(!a)return;const p=S.purchases.find(x=>x.id===a.dataset.p);if(!p)return;
+  if(a.dataset.a==='png')downloadPNGs([[`compra-${p.code}.png`,purchaseSVG(p)]]);
+  if(a.dataset.a==='copy')copyStr(purchaseText(p))});
 
 /* ---------- inicio ---------- */
 fillMerchant();clearSale();
